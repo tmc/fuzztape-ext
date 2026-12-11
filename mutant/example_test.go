@@ -59,3 +59,33 @@ func ExampleCatch() {
 	// correct stack fails: false
 	// buggy stack fails: true apply
 }
+
+// Score reports how many planted bugs the property catches.
+func ExampleScore() {
+	rep := mutant.Score(stackMachine(false), 100, 1,
+		mutant.Plant[*stack]{Name: "pop returns the bottom", Machine: stackMachine(true)},
+	)
+	fmt.Printf("kill rate %.0f%%, survivors %q\n", 100*rep.KillRate(), rep.Survivors())
+	// Output:
+	// kill rate 100%, survivors []
+}
+
+func ExampleReport_KillRate() {
+	rep := mutant.Score(stackMachine(false), 100, 1,
+		mutant.Plant[*stack]{Name: "pop returns the bottom", Machine: stackMachine(true)},
+		mutant.Plant[*stack]{Name: "no-op plant", Machine: stackMachine(false)},
+	)
+	fmt.Printf("%.1f\n", rep.KillRate())
+	// Output:
+	// 0.5
+}
+
+func ExampleReport_Survivors() {
+	rep := mutant.Score(stackMachine(false), 100, 1,
+		mutant.Plant[*stack]{Name: "pop returns the bottom", Machine: stackMachine(true)},
+		mutant.Plant[*stack]{Name: "no-op plant", Machine: stackMachine(false)},
+	)
+	fmt.Println(rep.Survivors())
+	// Output:
+	// [no-op plant]
+}

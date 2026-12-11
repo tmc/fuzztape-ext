@@ -8,11 +8,10 @@
 // small bug of the kind the property exists to catch and require that
 // it is caught.
 //
-// [Require] runs the machine as written and a copy with each planted
-// bug over the same pseudo-random inputs. It fails the test if the
-// machine as written fails on any of them, since a property that fails
-// everything catches every bug, and for each planted bug that survives
-// them all.
+// [Score] evaluates the machine as written and each planted bug over
+// the same pseudo-random inputs, returning a [Report] with kill rate,
+// surviving plant names, and the shortest failing prefix tape for each
+// kill. [Require] is the test helper built on Score.
 package mutant
 
 import (
@@ -32,6 +31,115 @@ type Plant[S any] struct {
 	Machine fuzztape.Machine[S]
 }
 
+// A Kill describes how one plant fared.
+type Kill struct {
+	// Name is the plant's name.
+	Name string
+
+	// Killed reports whether some input failed the plant.
+	Killed bool
+
+	// Tried is the number of inputs run before the first failure, or
+	// the number run in all if the plant survived.
+	Tried int
+
+	// Tape is the shortest failing prefix of the failing input found,
+	// nil if the plant survived.
+	Tape []byte
+
+	// Failure is the failure Tape causes, nil if the plant survived.
+	Failure *fuzztape.Failure
+}
+
+// A Report is the result of [Score].
+type Report struct {
+	// Inputs is the number of inputs per machine and Seed the seed
+	// they were drawn from.
+	Inputs int
+	Seed   uint64
+
+	// Base is the failure of the machine as written, nil if it
+	// passed. If Base is non-nil, Plants is empty: the property fails
+	// without a planted bug, so its kill rate says nothing.
+	Base *fuzztape.Failure
+
+	// BaseTape is the input that caused Base.
+	BaseTape []byte
+
+	// Plants has one entry per plant, in the order given to Score.
+	Plants []Kill
+}
+
+// KillRate returns the fraction of plants killed, in [0, 1]. It is 0
+// for a report with no plants or with a failing Base.
+func (r Report) KillRate() float64 {
+	if len(r.Plants) == 0 {
+		return 0
+	}
+	n := 0
+	for _, k := range r.Plants {
+		if k.Killed {
+			n++
+		}
+	}
+	return float64(n) / float64(len(r.Plants))
+}
+
+// Survivors returns the names of the plants no input killed, in order.
+func (r Report) Survivors() []string {
+	var names []string
+	for _, k := range r.Plants {
+		if !k.Killed {
+			names = append(names, k.Name)
+		}
+	}
+	return names
+}
+
+// Score runs m on n pseudo-random inputs drawn from seed, then does the
+// same for each plant, and reports which plants some input failed.
+// Each killed plant carries the shortest failing prefix tape.
+//
+// Like Exec, Score fails at PhaseInit if m sets Bubble outside a bubble;
+// [Require] runs such a machine in a bubble when given a *testing.T.
+func Score[S any](m fuzztape.Machine[S], n int, seed uint64, plants ...Plant[S]) Report {
+	return score(nil, m, n, seed, plants, true)
+}
+
+func score[S any](t *testing.T, m fuzztape.Machine[S], n int, seed uint64, plants []Plant[S], shrinkPrefix bool) Report {
+	rep := Report{Inputs: n, Seed: seed}
+	if _, data, r, ok := catch(t, m, n, seed); ok {
+		rep.Base, rep.BaseTape = r.Failure, data
+		return rep
+	}
+	for _, p := range plants {
+		k := Kill{Name: p.Name}
+		tried, data, r, ok := catch(t, p.Machine, n, seed)
+		k.Tried = tried
+		if ok {
+			k.Killed = true
+			if shrinkPrefix {
+				k.Tape, k.Failure = shortest(t, p.Machine, data, r)
+			} else {
+				k.Tape, k.Failure = data, r.Failure
+			}
+		}
+		rep.Plants = append(rep.Plants, k)
+	}
+	return rep
+}
+
+// shortest returns the shortest prefix of data that fails m, with its
+// failure. r is data's failing result, used if no prefix fails.
+func shortest[S any](t *testing.T, m fuzztape.Machine[S], data []byte, r fuzztape.Result) ([]byte, *fuzztape.Failure) {
+	for i := range data {
+		if pr := execOne(t, m, data[:i]); pr.Failure != nil {
+			return append([]byte(nil), data[:i]...), pr.Failure
+		}
+	}
+	return data, r.Failure
+}
+
 // Catch runs m on up to n pseudo-random inputs drawn from seed, through
 // [fuzztape.Machine.Exec], and returns the first input that fails and
 // its result. It reports false if none fails. Inputs are drawn as
@@ -47,17 +155,20 @@ func Catch[S any](m fuzztape.Machine[S], n int, seed uint64) (input []byte, r fu
 // catch is Catch, also returning how many inputs it ran. With a non-nil
 // t it runs each input through ExecTest, in a bubble if m sets Bubble.
 func catch[S any](t *testing.T, m fuzztape.Machine[S], n int, seed uint64) (tried int, input []byte, r fuzztape.Result, ok bool) {
-	exec := m.Exec
-	if t != nil {
-		exec = func(data []byte) fuzztape.Result { return m.ExecTest(t, data) }
-	}
 	for data := range inputs(n, seed) {
 		tried++
-		if r := exec(data); r.Failure != nil {
+		if r := execOne(t, m, data); r.Failure != nil {
 			return tried, data, r, true
 		}
 	}
 	return tried, nil, fuzztape.Result{}, false
+}
+
+func execOne[S any](t *testing.T, m fuzztape.Machine[S], data []byte) fuzztape.Result {
+	if t != nil {
+		return m.ExecTest(t, data)
+	}
+	return m.Exec(data)
 }
 
 // inputs yields n pseudo-random inputs from seed.
@@ -88,15 +199,15 @@ func inputs(n int, seed uint64) func(func([]byte) bool) {
 func Require[S any](t testing.TB, m fuzztape.Machine[S], n int, seed uint64, plants ...Plant[S]) {
 	t.Helper()
 	tt, _ := t.(*testing.T)
-	if _, data, r, ok := catch(tt, m, n, seed); ok {
-		t.Fatalf("mutant: the machine as written fails (%s, op %d: %s) on input %x; a property that fails without a planted bug catches every bug", r.Failure.Phase, r.Failure.Op, r.Failure.Message, data)
+	rep := score(tt, m, n, seed, plants, false)
+	if f := rep.Base; f != nil {
+		t.Fatalf("mutant: the machine as written fails (%s, op %d: %s) on input %x; a property that fails without a planted bug catches every bug", f.Phase, f.Op, f.Message, rep.BaseTape)
 	}
-	for _, p := range plants {
-		tried, _, r, ok := catch(tt, p.Machine, n, seed)
-		if !ok {
-			t.Errorf("mutant: planted bug %q survived %d inputs; the property cannot see it", p.Name, n)
+	for _, k := range rep.Plants {
+		if !k.Killed {
+			t.Errorf("mutant: planted bug %q survived %d inputs; the property cannot see it", k.Name, n)
 			continue
 		}
-		t.Logf("mutant: %q caught after %d inputs: %s", p.Name, tried, r.Failure.Message)
+		t.Logf("mutant: %q caught after %d inputs: %s", k.Name, k.Tried, k.Failure.Message)
 	}
 }
