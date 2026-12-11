@@ -52,7 +52,7 @@ func KeyOp[S any](name string, term func(S) *Term, keys ...string) fuzztape.Op[S
 				t.Fatalf("tui: KeyOp %q has no keys", name)
 			}
 			k := fuzztape.Pick(t, copied)
-			t.Record(k)
+			t.RecordArgs(k)
 			if err := term(s).Send(Key(k)); err != nil {
 				t.Fatalf("key %q: %v", k, err)
 			}
@@ -67,7 +67,7 @@ func TypeOp[S any](name string, term func(S) *Term, g fuzztape.Gen[string]) fuzz
 		Name: name,
 		Apply: func(t *fuzztape.T, s S) {
 			text := g(t.Tape)
-			t.Record(fmt.Sprintf("%q", text))
+			t.RecordArgs(fmt.Sprintf("%q", text))
 			if err := term(s).Type(text); err != nil {
 				t.Fatalf("type %q: %v", text, err)
 			}
@@ -86,7 +86,7 @@ func ResizeOp[S any](name string, term func(S) *Term, sizes [][2]int) fuzztape.O
 				t.Fatalf("tui: ResizeOp %q has no sizes", name)
 			}
 			sz := fuzztape.Pick(t, copied)
-			t.Record(fmt.Sprintf("%dx%d", sz[0], sz[1]))
+			t.RecordArgs(fmt.Sprintf("%dx%d", sz[0], sz[1]))
 			if err := term(s).Resize(sz[0], sz[1]); err != nil {
 				t.Fatalf("resize %dx%d: %v", sz[0], sz[1], err)
 			}
