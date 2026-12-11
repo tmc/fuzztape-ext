@@ -5,6 +5,7 @@ go 1.26
 require (
 	github.com/chromedp/chromedp v0.16.0
 	github.com/tmc/fuzztape v0.5.0
+	github.com/tmc/fuzztape-exp v0.0.0
 )
 
 require (
