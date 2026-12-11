@@ -22,5 +22,6 @@ dependencies.
 | Driver | Purpose |
 |---|---|
 | [controllertest](controllertest) | Kubernetes controller-runtime driver (fake client + envtest) |
+| [machinegen](machinegen) | Generate a fuzztape.Machine skeleton from a Go type's exported methods |
 | [macostest](macostest) | Native macOS Accessibility (AX) driver (darwin-only) |
 | [tuitest](tuitest) | Headless PTY and VT100 terminal driver |
