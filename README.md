@@ -8,6 +8,7 @@ fuzztape itself.
 
 | Package | Purpose |
 |---|---|
+| [decay](decay) | Static lint for zombie tests, unchecked Machines, and deleted tests |
 | [distribution](distribution) | Check that a generator's outcomes match an expected distribution |
 | [mutant](mutant) | Require that a Machine catches planted bugs |
 | [pipenet](pipenet) | An in-memory network with tape-drawn faults |
