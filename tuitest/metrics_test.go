@@ -1,4 +1,4 @@
-package tui_test
+package tuitest_test
 
 import (
 	"context"
@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/tui"
+	"github.com/tmc/fuzztape-exp/tuitest"
 )
 
 // TestShrinkChild is invoked as a subprocess by TestPlantedBugsShrinkMetrics
@@ -126,14 +126,14 @@ func BenchmarkReset(b *testing.B) {
 	if err != nil {
 		b.Fatal(err)
 	}
-	cfg := tui.Config{
+	cfg := tuitest.Config{
 		Cols: 80,
 		Rows: 24,
 		Env:  []string{"FUZZTAPE_TUI_HELPER=1"},
 	}
 	b.ResetTimer()
 	for b.Loop() {
-		tm, err := tui.Start(context.Background(), cfg, exe)
+		tm, err := tuitest.Start(context.Background(), cfg, exe)
 		if err != nil {
 			b.Fatal(err)
 		}

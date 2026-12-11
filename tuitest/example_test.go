@@ -1,4 +1,4 @@
-package tui_test
+package tuitest_test
 
 import (
 	"context"
@@ -6,11 +6,11 @@ import (
 	"strings"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/tui"
+	"github.com/tmc/fuzztape-exp/tuitest"
 )
 
 func Example() {
-	tm, err := tui.Start(context.Background(), tui.Config{Cols: 40, Rows: 10}, "/bin/sh", "-c", "printf 'hello tui\\r\\n'")
+	tm, err := tuitest.Start(context.Background(), tuitest.Config{Cols: 40, Rows: 10}, "/bin/sh", "-c", "printf 'hello tui\\r\\n'")
 	if err != nil {
 		panic(err)
 	}
@@ -21,8 +21,8 @@ func Example() {
 }
 
 func ExampleStart() {
-	cfg := tui.Config{Cols: 40, Rows: 10}
-	tm, err := tui.Start(context.Background(), cfg, "/bin/sh", "-c", "printf 'ready\\r\\n'")
+	cfg := tuitest.Config{Cols: 40, Rows: 10}
+	tm, err := tuitest.Start(context.Background(), cfg, "/bin/sh", "-c", "printf 'ready\\r\\n'")
 	if err != nil {
 		panic(err)
 	}
@@ -33,14 +33,14 @@ func ExampleStart() {
 }
 
 func ExampleKey() {
-	fmt.Printf("%q %q %q\n", tui.Key("up"), tui.Key("enter"), tui.Key("ctrl+c"))
+	fmt.Printf("%q %q %q\n", tuitest.Key("up"), tuitest.Key("enter"), tuitest.Key("ctrl+c"))
 	// Output:
 	// "\x1b[A" "\r" "\x03"
 }
 
 func ExampleTerm_Send() {
 	ctx := context.Background()
-	tm, err := tui.Start(ctx, tui.Config{Cols: 40, Rows: 10}, "/bin/sh", "-c", "printf 'ready\\r\\n'; read line; printf 'got:%s\\r\\n' \"$line\"")
+	tm, err := tuitest.Start(ctx, tuitest.Config{Cols: 40, Rows: 10}, "/bin/sh", "-c", "printf 'ready\\r\\n'; read line; printf 'got:%s\\r\\n' \"$line\"")
 	if err != nil {
 		panic(err)
 	}
@@ -58,7 +58,7 @@ func ExampleTerm_Send() {
 
 func ExampleTerm_Type() {
 	ctx := context.Background()
-	tm, err := tui.Start(ctx, tui.Config{Cols: 40, Rows: 10}, "/bin/sh", "-c", "printf 'ready\\r\\n'; read line; printf 'echo:%s\\r\\n' \"$line\"")
+	tm, err := tuitest.Start(ctx, tuitest.Config{Cols: 40, Rows: 10}, "/bin/sh", "-c", "printf 'ready\\r\\n'; read line; printf 'echo:%s\\r\\n' \"$line\"")
 	if err != nil {
 		panic(err)
 	}
@@ -73,7 +73,7 @@ func ExampleTerm_Type() {
 
 func ExampleTerm_Resize() {
 	ctx := context.Background()
-	tm, err := tui.Start(ctx, tui.Config{Cols: 40, Rows: 10}, "/bin/sh", "-c", "printf 'ready\\r\\n'; read line; stty size")
+	tm, err := tuitest.Start(ctx, tuitest.Config{Cols: 40, Rows: 10}, "/bin/sh", "-c", "printf 'ready\\r\\n'; read line; stty size")
 	if err != nil {
 		panic(err)
 	}
@@ -91,21 +91,21 @@ func ExampleTerm_Resize() {
 }
 
 func ExampleKeyOp() {
-	op := tui.KeyOp("nav", func(s *tui.Term) *tui.Term { return s }, "up", "down")
+	op := tuitest.KeyOp("nav", func(s *tuitest.Term) *tuitest.Term { return s }, "up", "down")
 	fmt.Println(op.Name)
 	// Output:
 	// nav
 }
 
 func ExampleTypeOp() {
-	op := tui.TypeOp("input", func(s *tui.Term) *tui.Term { return s }, fuzztape.Const("hi"))
+	op := tuitest.TypeOp("input", func(s *tuitest.Term) *tuitest.Term { return s }, fuzztape.Const("hi"))
 	fmt.Println(op.Name)
 	// Output:
 	// input
 }
 
 func ExampleResizeOp() {
-	op := tui.ResizeOp("resize", func(s *tui.Term) *tui.Term { return s }, [][2]int{{80, 24}, {40, 12}})
+	op := tuitest.ResizeOp("resize", func(s *tuitest.Term) *tuitest.Term { return s }, [][2]int{{80, 24}, {40, 12}})
 	fmt.Println(op.Name)
 	// Output:
 	// resize

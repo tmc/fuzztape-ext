@@ -1,4 +1,4 @@
-package tui
+package tuitest
 
 import (
 	"context"
@@ -72,7 +72,7 @@ type Term struct {
 // until the initial draw settles.
 func Start(ctx context.Context, cfg Config, name string, args ...string) (*Term, error) {
 	if name == "" {
-		return nil, errors.New("tui: start: empty command name")
+		return nil, errors.New("tuitest: start: empty command name")
 	}
 	cols := cfg.Cols
 	if cols <= 0 {
@@ -93,12 +93,12 @@ func Start(ctx context.Context, cfg Config, name string, args ...string) (*Term,
 
 	ptmx, pts, err := pty.Open()
 	if err != nil {
-		return nil, fmt.Errorf("tui: open pty: %w", err)
+		return nil, fmt.Errorf("tuitest: open pty: %w", err)
 	}
 	if err := pty.Setsize(ptmx, &pty.Winsize{Cols: uint16(cols), Rows: uint16(rows)}); err != nil {
 		_ = ptmx.Close()
 		_ = pts.Close()
-		return nil, fmt.Errorf("tui: setsize: %w", err)
+		return nil, fmt.Errorf("tuitest: setsize: %w", err)
 	}
 	origT, _ := getTermios(int(pts.Fd()))
 	emu := vt.NewEmulator(cols, rows)
@@ -169,7 +169,7 @@ func Start(ctx context.Context, cfg Config, name string, args ...string) (*Term,
 		_ = ptmx.Close()
 		_ = pts.Close()
 		_ = emu.Close()
-		return nil, fmt.Errorf("tui: start %s: %w", name, err)
+		return nil, fmt.Errorf("tuitest: start %s: %w", name, err)
 	}
 	tm.cmd = cmd
 
@@ -226,7 +226,7 @@ func Start(ctx context.Context, cfg Config, name string, args ...string) (*Term,
 
 	if err := tm.waitQuiet(ctx, 25*time.Millisecond, tm.opTimeout); err != nil {
 		_ = tm.Close()
-		return nil, fmt.Errorf("tui: initial settle: %w", err)
+		return nil, fmt.Errorf("tuitest: initial settle: %w", err)
 	}
 	tm.mu.Lock()
 	// Reset maxResp after process startup so exec latency does not trigger
@@ -249,7 +249,7 @@ func (tm *Term) Send(p []byte) error {
 	ptmx := tm.ptmx
 	if ptmx == nil {
 		tm.mu.Unlock()
-		return errors.New("tui: send: closed")
+		return errors.New("tuitest: send: closed")
 	}
 	tm.inputBytes = tm.outBytes
 	tm.inputLen = len(p)
@@ -258,7 +258,7 @@ func (tm *Term) Send(p []byte) error {
 	tm.mu.Unlock()
 
 	if _, err := ptmx.Write(p); err != nil {
-		return fmt.Errorf("tui: send: %w", err)
+		return fmt.Errorf("tuitest: send: %w", err)
 	}
 	return tm.WaitQuiet(context.Background())
 }
@@ -272,14 +272,14 @@ func (tm *Term) Type(s string) error {
 // then waits until the screen settles.
 func (tm *Term) Resize(cols, rows int) error {
 	if cols <= 0 || rows <= 0 {
-		return fmt.Errorf("tui: resize: invalid dimensions %dx%d", cols, rows)
+		return fmt.Errorf("tuitest: resize: invalid dimensions %dx%d", cols, rows)
 	}
 	tm.mu.Lock()
 	ptmx := tm.ptmx
 	emu := tm.emu
 	if ptmx == nil || emu == nil {
 		tm.mu.Unlock()
-		return errors.New("tui: resize: closed")
+		return errors.New("tuitest: resize: closed")
 	}
 	tm.inputBytes = tm.outBytes
 	tm.inputLen = 2
@@ -289,7 +289,7 @@ func (tm *Term) Resize(cols, rows int) error {
 	tm.mu.Unlock()
 
 	if err := pty.Setsize(ptmx, &pty.Winsize{Cols: uint16(cols), Rows: uint16(rows)}); err != nil {
-		return fmt.Errorf("tui: resize: %w", err)
+		return fmt.Errorf("tuitest: resize: %w", err)
 	}
 	return tm.WaitQuiet(context.Background())
 }
@@ -385,7 +385,7 @@ func (tm *Term) waitQuiet(ctx context.Context, quietOverride, firstByteOverride 
 		}
 
 		if remDeadline := time.Until(deadline); remDeadline <= 0 {
-			return fmt.Errorf("tui: wait quiet: %w", context.DeadlineExceeded)
+			return fmt.Errorf("tuitest: wait quiet: %w", context.DeadlineExceeded)
 		} else if waitFor > remDeadline {
 			waitFor = remDeadline
 		}
@@ -405,7 +405,7 @@ func (tm *Term) waitQuiet(ctx context.Context, quietOverride, firstByteOverride 
 			time.Sleep(2 * time.Millisecond)
 			return nil
 		case <-ctx.Done():
-			return fmt.Errorf("tui: wait quiet: %w", ctx.Err())
+			return fmt.Errorf("tuitest: wait quiet: %w", ctx.Err())
 		}
 	}
 }
@@ -479,10 +479,10 @@ func (tm *Term) Quit(ctx context.Context, key []byte) error {
 		ptmx := tm.ptmx
 		tm.mu.Unlock()
 		if ptmx == nil {
-			return errors.New("tui: quit: closed")
+			return errors.New("tuitest: quit: closed")
 		}
 		if _, err := ptmx.Write(key); err != nil {
-			return fmt.Errorf("tui: quit: write: %w", err)
+			return fmt.Errorf("tuitest: quit: write: %w", err)
 		}
 	}
 	tm.mu.Lock()
@@ -499,9 +499,9 @@ func (tm *Term) Quit(ctx context.Context, key []byte) error {
 		time.Sleep(5 * time.Millisecond)
 		return tm.checkRestored()
 	case <-timer.C:
-		return fmt.Errorf("tui: quit: %w", context.DeadlineExceeded)
+		return fmt.Errorf("tuitest: quit: %w", context.DeadlineExceeded)
 	case <-ctx.Done():
-		return fmt.Errorf("tui: quit: %w", ctx.Err())
+		return fmt.Errorf("tuitest: quit: %w", ctx.Err())
 	}
 }
 
@@ -533,7 +533,7 @@ func (tm *Term) checkRestored() error {
 		}
 	}
 	if len(errs) > 0 {
-		return fmt.Errorf("tui: terminal not restored: %s", strings.Join(errs, "; "))
+		return fmt.Errorf("tuitest: terminal not restored: %s", strings.Join(errs, "; "))
 	}
 	return nil
 }
@@ -570,12 +570,12 @@ func (tm *Term) Close() error {
 	var firstErr error
 	if ptmx != nil {
 		if err := ptmx.Close(); err != nil && firstErr == nil {
-			firstErr = fmt.Errorf("tui: close ptmx: %w", err)
+			firstErr = fmt.Errorf("tuitest: close ptmx: %w", err)
 		}
 	}
 	if pts != nil {
 		if err := pts.Close(); err != nil && firstErr == nil {
-			firstErr = fmt.Errorf("tui: close pts: %w", err)
+			firstErr = fmt.Errorf("tuitest: close pts: %w", err)
 		}
 	}
 	if emu != nil {

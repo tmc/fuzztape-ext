@@ -16,3 +16,7 @@ fuzztape itself.
 Drivers with heavier dependencies are separate modules in this
 repository, so importing one package does not pull in the others'
 dependencies.
+
+| Driver | Purpose |
+|---|---|
+| [tuitest](tuitest) | Headless PTY and VT100 terminal driver |

@@ -1,6 +1,6 @@
-//go:build linux
+//go:build darwin
 
-package tui
+package tuitest
 
 import (
 	"syscall"
@@ -9,7 +9,7 @@ import (
 
 func getTermios(fd int) (*syscall.Termios, error) {
 	var t syscall.Termios
-	_, _, errno := syscall.Syscall6(syscall.SYS_IOCTL, uintptr(fd), uintptr(syscall.TCGETS), uintptr(unsafe.Pointer(&t)), 0, 0, 0)
+	_, _, errno := syscall.Syscall6(syscall.SYS_IOCTL, uintptr(fd), uintptr(syscall.TIOCGETA), uintptr(unsafe.Pointer(&t)), 0, 0, 0)
 	if errno != 0 {
 		return nil, errno
 	}

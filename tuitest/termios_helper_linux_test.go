@@ -1,6 +1,6 @@
 //go:build linux
 
-package tui_test
+package tuitest_test
 
 import (
 	"syscall"

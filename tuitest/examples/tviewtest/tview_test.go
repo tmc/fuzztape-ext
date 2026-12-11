@@ -15,7 +15,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/tui"
+	"github.com/tmc/fuzztape-exp/tuitest"
 )
 
 func TestMain(m *testing.M) {
@@ -75,7 +75,7 @@ func runTviewApp() {
 }
 
 type tviewState struct {
-	tm *tui.Term
+	tm *tuitest.Term
 }
 
 func (s *tviewState) String() string { return s.tm.String() }
@@ -87,7 +87,7 @@ func tviewMachine(bug string) fuzztape.Machine[*tviewState] {
 			if err != nil {
 				t.Fatalf("executable: %v", err)
 			}
-			tm, err := tui.Start(context.Background(), tui.Config{
+			tm, err := tuitest.Start(context.Background(), tuitest.Config{
 				Cols: 80,
 				Rows: 24,
 				Env:  []string{"FUZZTAPE_TVIEW_APP=1", "FUZZTAPE_TVIEW_BUG=" + bug},
@@ -99,12 +99,12 @@ func tviewMachine(bug string) fuzztape.Machine[*tviewState] {
 			return &tviewState{tm: tm}
 		},
 		Ops: []fuzztape.Op[*tviewState]{
-			tui.KeyOp("nav", func(s *tviewState) *tui.Term { return s.tm }, "down", "up"),
+			tuitest.KeyOp("nav", func(s *tviewState) *tuitest.Term { return s.tm }, "down", "up"),
 			{Name: "help-roundtrip", Apply: func(t *fuzztape.T, s *tviewState) {
-				if err := s.tm.Send(tui.Key("?")); err != nil {
+				if err := s.tm.Send(tuitest.Key("?")); err != nil {
 					t.Fatalf("open help: %v", err)
 				}
-				if err := s.tm.Send(tui.Key("esc")); err != nil {
+				if err := s.tm.Send(tuitest.Key("esc")); err != nil {
 					t.Fatalf("close help: %v", err)
 				}
 			}},

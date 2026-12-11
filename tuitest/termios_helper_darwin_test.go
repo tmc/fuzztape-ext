@@ -1,6 +1,6 @@
 //go:build darwin
 
-package tui_test
+package tuitest_test
 
 import (
 	"syscall"

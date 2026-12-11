@@ -1,4 +1,4 @@
-package tui
+package tuitest
 
 import (
 	"fmt"
@@ -49,7 +49,7 @@ func KeyOp[S any](name string, term func(S) *Term, keys ...string) fuzztape.Op[S
 		Name: name,
 		Apply: func(t *fuzztape.T, s S) {
 			if len(copied) == 0 {
-				t.Fatalf("tui: KeyOp %q has no keys", name)
+				t.Fatalf("tuitest: KeyOp %q has no keys", name)
 			}
 			k := fuzztape.Pick(t, copied)
 			t.RecordArgs(k)
@@ -83,7 +83,7 @@ func ResizeOp[S any](name string, term func(S) *Term, sizes [][2]int) fuzztape.O
 		Name: name,
 		Apply: func(t *fuzztape.T, s S) {
 			if len(copied) == 0 {
-				t.Fatalf("tui: ResizeOp %q has no sizes", name)
+				t.Fatalf("tuitest: ResizeOp %q has no sizes", name)
 			}
 			sz := fuzztape.Pick(t, copied)
 			t.RecordArgs(fmt.Sprintf("%dx%d", sz[0], sz[1]))

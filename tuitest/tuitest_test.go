@@ -1,4 +1,4 @@
-package tui_test
+package tuitest_test
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/tui"
+	"github.com/tmc/fuzztape-exp/tuitest"
 )
 
 // TestMain dispatches into a tiny in-process interactive TUI app when
@@ -138,12 +138,12 @@ func runHelperTUI() {
 	}
 }
 
-func startHelper(t *fuzztape.T, bug string) *tui.Term {
+func startHelper(t *fuzztape.T, bug string) *tuitest.Term {
 	exe, err := os.Executable()
 	if err != nil {
 		t.Fatalf("executable: %v", err)
 	}
-	tm, err := tui.Start(context.Background(), tui.Config{
+	tm, err := tuitest.Start(context.Background(), tuitest.Config{
 		Cols: 80,
 		Rows: 24,
 		Env:  []string{"FUZZTAPE_TUI_HELPER=1", "FUZZTAPE_TUI_BUG=" + bug},
@@ -156,7 +156,7 @@ func startHelper(t *fuzztape.T, bug string) *tui.Term {
 }
 
 type helperState struct {
-	tm   *tui.Term
+	tm   *tuitest.Term
 	sel  int
 	help bool
 }
@@ -170,33 +170,33 @@ func helperMachine(bug string) fuzztape.Machine[*helperState] {
 		},
 		Ops: []fuzztape.Op[*helperState]{
 			{Name: "down", When: func(s *helperState) bool { return !s.help && s.sel < 3 }, Apply: func(t *fuzztape.T, s *helperState) {
-				if err := s.tm.Send(tui.Key("down")); err != nil {
+				if err := s.tm.Send(tuitest.Key("down")); err != nil {
 					t.Fatalf("down: %v", err)
 				}
 				s.sel++
 			}},
 			{Name: "up", When: func(s *helperState) bool { return !s.help && s.sel > 0 }, Apply: func(t *fuzztape.T, s *helperState) {
-				if err := s.tm.Send(tui.Key("up")); err != nil {
+				if err := s.tm.Send(tuitest.Key("up")); err != nil {
 					t.Fatalf("up: %v", err)
 				}
 				s.sel--
 			}},
 			{Name: "help-roundtrip", When: func(s *helperState) bool { return !s.help }, Apply: func(t *fuzztape.T, s *helperState) {
-				if err := s.tm.Send(tui.Key("?")); err != nil {
+				if err := s.tm.Send(tuitest.Key("?")); err != nil {
 					t.Fatalf("open help: %v", err)
 				}
-				if err := s.tm.Send(tui.Key("esc")); err != nil {
+				if err := s.tm.Send(tuitest.Key("esc")); err != nil {
 					t.Fatalf("close help: %v", err)
 				}
 			}},
 			{Name: "filter-cancel", When: func(s *helperState) bool { return !s.help }, Apply: func(t *fuzztape.T, s *helperState) {
-				if err := s.tm.Send(tui.Key("/")); err != nil {
+				if err := s.tm.Send(tuitest.Key("/")); err != nil {
 					t.Fatalf("open filter: %v", err)
 				}
 				if err := s.tm.Type("z"); err != nil {
 					t.Fatalf("type filter: %v", err)
 				}
-				if err := s.tm.Send(tui.Key("esc")); err != nil {
+				if err := s.tm.Send(tuitest.Key("esc")); err != nil {
 					t.Fatalf("cancel filter: %v", err)
 				}
 			}},
@@ -264,7 +264,7 @@ func TestRestoreAltScreenCaught(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tm, err := tui.Start(context.Background(), tui.Config{
+	tm, err := tuitest.Start(context.Background(), tuitest.Config{
 		Cols: 80,
 		Rows: 24,
 		Env:  []string{"FUZZTAPE_TUI_HELPER=1", "FUZZTAPE_TUI_BUG=restore-altscreen"},
@@ -273,7 +273,7 @@ func TestRestoreAltScreenCaught(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer tm.Close()
-	err = tm.Quit(context.Background(), tui.Key("q"))
+	err = tm.Quit(context.Background(), tuitest.Key("q"))
 	if err == nil || !strings.Contains(err.Error(), "alt-screen still active") {
 		t.Fatalf("Quit = %v, want alt-screen restoration error", err)
 	}
