@@ -1,4 +1,4 @@
-package browser_test
+package browsertest_test
 
 import (
 	"encoding/json"
@@ -16,7 +16,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/browser"
+	"github.com/tmc/fuzztape-exp/browsertest"
 )
 
 var profileUsers = []string{"alice", "bob", "carol"}
@@ -89,11 +89,11 @@ const profilePageHTML = `<!doctype html>
 
 type profileServer struct {
 	srv  *httptest.Server
-	gate *browser.Gate
+	gate *browsertest.Gate
 }
 
 func newProfileServer(fixRace bool) *profileServer {
-	gate := browser.NewGate()
+	gate := browsertest.NewGate()
 	mux := http.NewServeMux()
 	page := fmt.Sprintf(profilePageHTML, fixRace)
 
@@ -124,12 +124,12 @@ func (p *profileServer) close() {
 }
 
 type raceState struct {
-	b         *browser.Browser
+	b         *browsertest.Browser
 	ps        *profileServer
 	delivered int
 }
 
-func newRaceMachine(b *browser.Browser, ps *profileServer, loaded *bool, executions *int) fuzztape.Machine[*raceState] {
+func newRaceMachine(b *browsertest.Browser, ps *profileServer, loaded *bool, executions *int) fuzztape.Machine[*raceState] {
 	return fuzztape.Machine[*raceState]{
 		Init: func(t *fuzztape.T) *raceState {
 			if executions != nil {
@@ -223,7 +223,7 @@ func TestStaleResponseRace(t *testing.T) {
 		dir := t.TempDir()
 		t.Chdir(dir)
 
-		b, err := browser.Open()
+		b, err := browsertest.Open()
 		if err != nil {
 			t.Fatalf("open browser: %v", err)
 		}
@@ -313,7 +313,7 @@ func TestStaleResponseRace(t *testing.T) {
 		return
 	}
 
-	execPath, err := browser.FindBrowser()
+	execPath, err := browsertest.FindBrowser()
 	if err != nil {
 		t.Skipf("no headless browser available: %v", err)
 	}

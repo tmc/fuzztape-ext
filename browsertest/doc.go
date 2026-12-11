@@ -1,5 +1,5 @@
 /*
-Package browser provides a deterministic headless-browser harness for
+Package browsertest provides a deterministic headless-browser harness for
 stateful property testing with [github.com/tmc/fuzztape].
 
 A [Browser] manages a single headless Chromium-family process (preferring
@@ -14,4 +14,4 @@ operation explicitly delivers them in any chosen order. Reordering
 responses this way exposes client-side async UI races deterministically
 and replays them identically under -fuzztape.replay.
 */
-package browser
+package browsertest

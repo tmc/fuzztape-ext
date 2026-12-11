@@ -1,4 +1,4 @@
-package browser_test
+package browsertest_test
 
 import (
 	"fmt"
@@ -7,21 +7,21 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tmc/fuzztape-exp/browser"
+	"github.com/tmc/fuzztape-exp/browsertest"
 )
 
 func ExampleExportCDPScript() {
-	src := browser.ExportCDPScript(
-		browser.CDPScriptOptions{
+	src := browsertest.ExportCDPScript(
+		browsertest.CDPScriptOptions{
 			Title:  "stale profile response race",
 			Seed:   1,
 			Replay: "go test -run '^TestStaleResponseRace$' -fuzztape.replay=ft1_example",
-			Assert: []browser.ScriptStep{
+			Assert: []browsertest.ScriptStep{
 				{Comment: "invariant: rendered profile matches last clicked user", Cmd: "text", Args: []string{"#rendered"}},
 				{Cmd: "stdout", Args: []string{"^bob$"}},
 			},
 		},
-		[]browser.ScriptStep{
+		[]browsertest.ScriptStep{
 			{Cmd: "navigate", Args: []string{"/"}},
 			{Cmd: "wait-visible", Args: []string{"#btn-alice"}},
 			{Cmd: "click", Args: []string{"#btn-alice"}},
@@ -45,15 +45,15 @@ func ExampleExportCDPScript() {
 }
 
 func TestExportCDPScriptQuotingAndFiles(t *testing.T) {
-	src := browser.ExportCDPScript(
-		browser.CDPScriptOptions{
+	src := browsertest.ExportCDPScript(
+		browsertest.CDPScriptOptions{
 			Title: "quoting & txtar sections",
 			Files: map[string][]byte{
 				"z.json": []byte(`{"order":[1,0]}`),
 				"a.txt":  []byte("hello\n"),
 			},
 		},
-		[]browser.ScriptStep{
+		[]browsertest.ScriptStep{
 			{Cmd: "eval", Args: []string{"document.querySelector('#status').textContent = 'it''s ok'"}},
 			{Cmd: "eval", Args: []string{""}},
 			{Negate: true, Cmd: "stdout", Args: []string{"stale response"}},
@@ -78,7 +78,7 @@ func TestExportCDPScriptQuotingAndFiles(t *testing.T) {
 	}
 
 	outPath := filepath.Join(t.TempDir(), "race.txt")
-	if err := browser.WriteCDPScriptFile(outPath, browser.CDPScriptOptions{Title: "file write"}, []browser.ScriptStep{
+	if err := browsertest.WriteCDPScriptFile(outPath, browsertest.CDPScriptOptions{Title: "file write"}, []browsertest.ScriptStep{
 		{Cmd: "navigate", Args: []string{"/"}},
 	}); err != nil {
 		t.Fatalf("WriteCDPScriptFile: %v", err)

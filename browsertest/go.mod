@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/browser
+module github.com/tmc/fuzztape-exp/browsertest
 
 go 1.26
 
