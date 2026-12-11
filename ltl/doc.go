@@ -1,4 +1,4 @@
-// Package temporal checks linear temporal properties over the sequence of
+// Package ltl checks linear temporal properties over the sequence of
 // states a test observes, such as snapshots extracted after every op of a
 // fuzztape machine.
 //
@@ -7,10 +7,10 @@
 // steps the formula through each observed state by formula progression and
 // returns an error as soon as the observed trace violates it:
 //
-//	busy := temporal.Now("busy", func(s state) bool { return s.Busy })
-//	idle := temporal.Now("idle", func(s state) bool { return !s.Busy })
-//	m := temporal.NewMonitor(temporal.Always(
-//		temporal.Implies(busy, temporal.Eventually(idle).Within(2))))
+//	busy := ltl.Now("busy", func(s state) bool { return s.Busy })
+//	idle := ltl.Now("idle", func(s state) bool { return !s.Busy })
+//	m := ltl.NewMonitor(ltl.Always(
+//		ltl.Implies(busy, ltl.Eventually(idle).Within(2))))
 //	// in Machine.Check:
 //	if err := m.Observe(extract(s)); err != nil {
 //		t.Fatalf("%v", err)
@@ -51,4 +51,4 @@
 // A Monitor sees only the states it is given. A predicate that held briefly
 // between two observations is invisible to it, so a bound in steps counts
 // observations, not internal transitions.
-package temporal
+package ltl

@@ -12,7 +12,7 @@ import (
 
 	"github.com/tmc/fuzztape"
 	"github.com/tmc/fuzztape-exp/browsertest"
-	"github.com/tmc/fuzztape-exp/temporal"
+	"github.com/tmc/fuzztape-exp/ltl"
 )
 
 const spinnerPageHTML = `<!doctype html>
@@ -72,7 +72,7 @@ type spinnerUI struct {
 type spinnerState struct {
 	b         *browsertest.Browser
 	gate      *browsertest.Gate
-	mon       *temporal.Monitor[spinnerUI]
+	mon       *ltl.Monitor[spinnerUI]
 	delivered int
 }
 
@@ -95,9 +95,9 @@ func newSpinnerServer(fixSpinner bool) (*httptest.Server, *browsertest.Gate) {
 }
 
 func newSpinnerMachine(b *browsertest.Browser, srv *httptest.Server, gate *browsertest.Gate, loaded *bool) fuzztape.Machine[*spinnerState] {
-	loading := temporal.Now("loading", func(s spinnerUI) bool { return s.Loading })
-	idle := temporal.Now("idle", func(s spinnerUI) bool { return !s.Loading })
-	formula := temporal.Always(temporal.Implies(loading, temporal.Eventually(idle).Within(2)))
+	loading := ltl.Now("loading", func(s spinnerUI) bool { return s.Loading })
+	idle := ltl.Now("idle", func(s spinnerUI) bool { return !s.Loading })
+	formula := ltl.Always(ltl.Implies(loading, ltl.Eventually(idle).Within(2)))
 
 	return fuzztape.Machine[*spinnerState]{
 		Init: func(t *fuzztape.T) *spinnerState {
@@ -116,7 +116,7 @@ func newSpinnerMachine(b *browsertest.Browser, srv *httptest.Server, gate *brows
 			return &spinnerState{
 				b:    b,
 				gate: gate,
-				mon:  temporal.NewMonitor(formula),
+				mon:  ltl.NewMonitor(formula),
 			}
 		},
 		Ops: []fuzztape.Op[*spinnerState]{
@@ -173,11 +173,11 @@ func newSpinnerMachine(b *browsertest.Browser, srv *httptest.Server, gate *brows
 	}
 }
 
-// TestTemporalStuckSpinner proves temporal.Monitor in a live browser test:
+// TestLTLStuckSpinner proves ltl.Monitor in a live browser test:
 // a page that forgets to clear its spinner on HTTP 500 violates
 // Always(Implies(loading, Eventually(idle).Within(2))), while the fixed page passes.
-func TestTemporalStuckSpinner(t *testing.T) {
-	if mode := os.Getenv("FUZZTAPE_TEMPORAL_CHILD"); mode != "" {
+func TestLTLStuckSpinner(t *testing.T) {
+	if mode := os.Getenv("FUZZTAPE_LTL_CHILD"); mode != "" {
 		t.Chdir(t.TempDir())
 		b, err := browsertest.Open()
 		if err != nil {
@@ -202,20 +202,20 @@ func TestTemporalStuckSpinner(t *testing.T) {
 	}
 	_ = b.Close()
 
-	// 1. Buggy page must be caught by temporal.Monitor.
-	cmd := exec.Command(os.Args[0], "-test.v", "-test.run=^TestTemporalStuckSpinner$", "-fuzztape.seed=1")
-	cmd.Env = append(os.Environ(), "FUZZTAPE_TEMPORAL_CHILD=buggy")
+	// 1. Buggy page must be caught by ltl.Monitor.
+	cmd := exec.Command(os.Args[0], "-test.v", "-test.run=^TestLTLStuckSpinner$", "-fuzztape.seed=1")
+	cmd.Env = append(os.Environ(), "FUZZTAPE_LTL_CHILD=buggy")
 	out, err := cmd.CombinedOutput()
 	if err == nil {
 		t.Fatalf("expected buggy spinner page to fail, but it passed:\n%s", out)
 	}
-	if !strings.Contains(string(out), "temporal: violated at state") {
+	if !strings.Contains(string(out), "ltl: violated at state") {
 		t.Fatalf("expected temporal violation, got:\n%s", out)
 	}
 
 	// 2. Fixed page must pass.
-	cmd = exec.Command(os.Args[0], "-test.v", "-test.run=^TestTemporalStuckSpinner$", "-fuzztape.seed=1")
-	cmd.Env = append(os.Environ(), "FUZZTAPE_TEMPORAL_CHILD=fixed")
+	cmd = exec.Command(os.Args[0], "-test.v", "-test.run=^TestLTLStuckSpinner$", "-fuzztape.seed=1")
+	cmd.Env = append(os.Environ(), "FUZZTAPE_LTL_CHILD=fixed")
 	out, err = cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("expected fixed spinner page to pass, got %v:\n%s", err, out)

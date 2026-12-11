@@ -1,4 +1,4 @@
-package temporal
+package ltl
 
 import (
 	"fmt"
@@ -114,7 +114,7 @@ func (m *Monitor[S]) ObserveAt(at time.Time, s S) error {
 		if why == "" {
 			why = "required " + before.String()
 		}
-		m.err = fmt.Errorf("temporal: violated at state %d: %s", c.n, why)
+		m.err = fmt.Errorf("ltl: violated at state %d: %s", c.n, why)
 	}
 	return m.err
 }

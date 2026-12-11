@@ -1,4 +1,4 @@
-package temporal
+package ltl
 
 import (
 	"slices"
@@ -120,7 +120,7 @@ func TestViolationMessage(t *testing.T) {
 	for _, s := range []string{"", "a", ""} {
 		err = m.Observe(s)
 	}
-	want := "temporal: violated at state 2: eventually(b) within 1 steps, started at state 1: did not hold by state 2"
+	want := "ltl: violated at state 2: eventually(b) within 1 steps, started at state 1: did not hold by state 2"
 	if err == nil || err.Error() != want {
 		t.Fatalf("err = %v, want %s", err, want)
 	}
