@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
+	"github.com/tmc/fuzztape-exp/schedule"
 )
 
 // Kind identifies the type of an external workflow [Event].
@@ -193,19 +194,11 @@ func Draw(t *fuzztape.T, spec Spec) Schedule {
 
 	var events []Event
 	if len(choices) > 0 {
-		n := t.IntN(maxEvents + 1)
-		var at time.Duration
 		cancelled := false
-		// Step in 50ms virtual-time units (starting at 50ms) so delayed
-		// callbacks do not race with initial activity goroutine startup at t=0.
-		const unit = 50 * time.Millisecond
-		maxUnits := int(maxStep / unit)
-		if maxUnits < 1 {
-			maxUnits = 1
-		}
-		for range n {
-			delta := time.Duration(1+t.IntN(maxUnits)) * unit
-			at += delta
+		drawn := schedule.Draw(t, maxEvents, schedule.Timing{
+			Unit:    50 * time.Millisecond,
+			MaxStep: maxStep,
+		}, func(t *fuzztape.T) (Event, bool) {
 			c := choices[t.IntN(len(choices))]
 			switch c.kind {
 			case KindSignal:
@@ -214,23 +207,31 @@ func Draw(t *fuzztape.T, spec Spec) Schedule {
 				if ss.Arg != nil {
 					arg = ss.Arg(t)
 				}
-				events = append(events, Event{At: at, Kind: KindSignal, Name: ss.Name, Arg: arg})
+				return Event{Kind: KindSignal, Name: ss.Name, Arg: arg}, true
 			case KindUpdate:
 				us := spec.Updates[c.idx]
 				var arg any
 				if us.Arg != nil {
 					arg = us.Arg(t)
 				}
-				events = append(events, Event{At: at, Kind: KindUpdate, Name: us.Name, Arg: arg})
+				return Event{Kind: KindUpdate, Name: us.Name, Arg: arg}, true
 			case KindQuery:
-				events = append(events, Event{At: at, Kind: KindQuery, Name: spec.Queries[c.idx]})
+				return Event{Kind: KindQuery, Name: spec.Queries[c.idx]}, true
 			case KindCancel:
 				if cancelled {
-					continue
+					return Event{}, false
 				}
 				cancelled = true
-				events = append(events, Event{At: at, Kind: KindCancel})
+				return Event{Kind: KindCancel}, true
+			default:
+				return Event{}, false
 			}
+		})
+		events = make([]Event, len(drawn.Events))
+		for i, ev := range drawn.Events {
+			e := ev.Value
+			e.At = ev.At
+			events[i] = e
 		}
 	}
 
@@ -242,17 +243,13 @@ func Draw(t *fuzztape.T, spec Spec) Schedule {
 			if maxCalls <= 0 {
 				maxCalls = 4
 			}
-			k := t.IntN(maxCalls + 1)
-			if k == 0 {
-				continue
+			drawFn := as.Draw
+			if drawFn == nil {
+				drawFn = func(*fuzztape.T) ActivityOutcome { return ActivityOutcome{} }
 			}
-			outs := make([]ActivityOutcome, k)
-			for i := range k {
-				if as.Draw != nil {
-					outs[i] = as.Draw(t)
-				}
+			if outs := schedule.DrawSlice(t, maxCalls, drawFn); len(outs) > 0 {
+				acts[as.Name] = outs
 			}
-			acts[as.Name] = outs
 		}
 	}
 
