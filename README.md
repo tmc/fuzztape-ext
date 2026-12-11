@@ -19,4 +19,5 @@ dependencies.
 
 | Driver | Purpose |
 |---|---|
+| [macostest](macostest) | Native macOS Accessibility (AX) driver (darwin-only) |
 | [tuitest](tuitest) | Headless PTY and VT100 terminal driver |
