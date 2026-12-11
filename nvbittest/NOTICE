@@ -1,0 +1,24 @@
+nvbittest
+Copyright 2026 The fuzztape Authors
+
+This package is licensed under the MIT License (see ../LICENSE).
+
+================================================================================
+Third-Party Notices
+================================================================================
+
+NVIDIA NVBit (External Dependency — Not Bundled)
+
+tool/nvbit_bb_cov.cu compiles locally against user-supplied external NVBit
+public headers (nvbit.h, nvbit_tool.h, instr_types.h) and links locally at
+build time against a user-supplied external libnvbit.a located via NVBIT_PATH.
+
+This repository bundles neither NVBit headers nor NVBit binaries, never
+vendors, copies, disassembles, or patches NVBit, and implies no endorsement
+by NVIDIA Corporation.
+
+External NVBit components are governed by their respective licenses:
+  - NVBit public headers: BSD-3-Clause
+    (Copyright (c) 2019 NVIDIA CORPORATION & AFFILIATES)
+  - libnvbit.a and the NVBit binary distribution:
+    NVIDIA NVBit Software License Agreement / EULA
