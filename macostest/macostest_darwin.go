@@ -196,11 +196,7 @@ func (a *App) Close() error {
 	return nil
 }
 
-func (a *App) find(sel Selector) (*axuiautomation.Element, error) {
-	if a.ax == nil {
-		return nil, errors.New("macostest: app is closed")
-	}
-	q := a.ax.Descendants()
+func applySelector(q *axuiautomation.ElementQuery, sel Selector) *axuiautomation.ElementQuery {
 	if sel.Role != "" {
 		q = q.ByRole(sel.Role)
 	}
@@ -213,7 +209,26 @@ func (a *App) find(sel Selector) (*axuiautomation.Element, error) {
 	if sel.Description != "" {
 		q = q.ByDescription(sel.Description)
 	}
-	elem := q.First()
+	return q
+}
+
+func (a *App) find(sel Selector) (*axuiautomation.Element, error) {
+	if a.ax == nil {
+		return nil, errors.New("macostest: app is closed")
+	}
+	// Search windows first to avoid traversing the entire menu bar hierarchy.
+	wins := a.ax.WindowList()
+	var found *axuiautomation.Element
+	for _, w := range wins {
+		if found == nil {
+			found = applySelector(w.Descendants(), sel).First()
+		}
+		w.Release()
+	}
+	if found != nil {
+		return found, nil
+	}
+	elem := applySelector(a.ax.Descendants(), sel).First()
 	if elem == nil {
 		return nil, fmt.Errorf("%w: %s", ErrNotFound, sel)
 	}
