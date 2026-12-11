@@ -160,7 +160,7 @@ func newRaceMachine(b *browser.Browser, ps *profileServer, loaded *bool, executi
 				When: func(s *raceState) bool { return s.ps.gate.Pending() < 4 },
 				Apply: func(t *fuzztape.T, s *raceState) {
 					user := profileUsers[t.IntN(len(profileUsers))]
-					t.Record(user)
+					t.RecordArgs(user)
 					wantArrived := s.ps.gate.Arrived() + 1
 					if err := s.b.Click("#select-" + user); err != nil {
 						t.Fatalf("click %s: %v", user, err)
@@ -179,7 +179,7 @@ func newRaceMachine(b *browser.Browser, ps *profileServer, loaded *bool, executi
 					if err != nil {
 						t.Fatalf("deliver %d: %v", idx, err)
 					}
-					t.Record(fmt.Sprintf("%d:%s#%d", idx, info.Query.Get("user"), info.ID))
+					t.RecordArgs(fmt.Sprintf("%d:%s#%d", idx, info.Query.Get("user"), info.ID))
 					s.delivered++
 					expr := fmt.Sprintf("window.__settled >= %d", s.delivered)
 					if err := s.b.WaitJS(expr, 5*time.Second); err != nil {
