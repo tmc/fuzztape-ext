@@ -139,3 +139,10 @@ func ExampleRun() {
 	// Output:
 	// true true
 }
+
+func ExampleEnvOptions() {
+	opts := controllertest.EnvOptions{BinaryAssetsDirectory: "/path/to/kubebuilder/bin"}
+	fmt.Println(opts.BinaryAssetsDirectory != "")
+	// Output:
+	// true
+}
