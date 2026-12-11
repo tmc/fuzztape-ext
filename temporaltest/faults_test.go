@@ -2,6 +2,7 @@ package temporaltest_test
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"strings"
@@ -80,12 +81,23 @@ func TestActivityIdempotencyUnderRetry(t *testing.T) {
 }
 
 func crashWorkflow(ctx workflow.Context, msg string) (string, error) {
+	ao := workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Second}
+	actCtx := workflow.WithActivityOptions(ctx, ao)
+	if err := workflow.ExecuteActivity(actCtx, "Charge").Get(ctx, nil); err != nil {
+		return "", err
+	}
 	if err := workflow.Sleep(ctx, 120*time.Millisecond); err != nil {
+		return "", err
+	}
+	if err := workflow.ExecuteActivity(actCtx, "Ship").Get(ctx, nil); err != nil {
 		return "", err
 	}
 	return "done:" + msg, nil
 }
 
+// TestWorkerCrashAndRestart draws the worker crash point from the fuzztape
+// tape (spanning Charge, the 120ms timer, and Ship) and verifies that a
+// restarted worker completes the workflow with the same result.
 func TestWorkerCrashAndRestart(t *testing.T) {
 	if os.Getenv("TEMPORAL_CLI") == "" {
 		t.Skip("TEMPORAL_CLI not set; skipping live Layer 3 worker crash test")
@@ -97,16 +109,28 @@ func TestWorkerCrashAndRestart(t *testing.T) {
 	}
 	defer func() { _ = srv.Stop() }()
 
-	var got string
-	err = temporaltest.RunWithWorkerCrash(ctx, srv, crashWorkflow, temporaltest.Schedule{}, temporaltest.WorkerCrashOptions{
-		Args:         []any{"ok"},
-		CrashAfter:   40 * time.Millisecond,
-		RestartAfter: 20 * time.Millisecond,
-	}, &got)
-	if err != nil {
-		t.Fatalf("RunWithWorkerCrash: %v", err)
-	}
-	if got != "done:ok" {
-		t.Fatalf("got %q, want %q", got, "done:ok")
-	}
+	var crashPoints []time.Duration
+	fuzztape.Prop(t, 6, func(ft *fuzztape.T) {
+		crashAfter := time.Duration(1+ft.IntN(4)) * 40 * time.Millisecond // 40ms, 80ms, 120ms, 160ms
+		restartAfter := time.Duration(1+ft.IntN(2)) * 20 * time.Millisecond
+		crashPoints = append(crashPoints, crashAfter)
+
+		var got string
+		err := temporaltest.RunWithWorkerCrash(ctx, srv, crashWorkflow, temporaltest.Schedule{}, temporaltest.WorkerCrashOptions{
+			Args: []any{"ok"},
+			Activities: map[string]any{
+				"Charge": actCharge,
+				"Ship":   actShip,
+			},
+			CrashAfter:   crashAfter,
+			RestartAfter: restartAfter,
+		}, &got)
+		if err != nil {
+			ft.Fatalf("RunWithWorkerCrash(crash=%v restart=%v): %v", crashAfter, restartAfter, err)
+		}
+		if got != "done:ok" {
+			ft.Fatalf("got %q, want %q (crash=%v)", got, "done:ok", crashAfter)
+		}
+	})
+	t.Logf("CRASH_POINTS (%d cases): %s", len(crashPoints), fmt.Sprint(crashPoints))
 }
