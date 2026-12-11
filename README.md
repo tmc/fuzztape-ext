@@ -11,7 +11,7 @@ fuzztape itself.
 | [distribution](distribution) | Check that a generator's outcomes match an expected distribution |
 | [mutant](mutant) | Require that a Machine catches planted bugs |
 | [pipenet](pipenet) | An in-memory network with tape-drawn faults |
-| [hegel](hegel) | Run hegel-go property and stateful tests on fuzztape |
+| [shims/hegel](shims/hegel) | Drop-in for hegel.dev/go/hegel: change the import path and hegel-go tests run on fuzztape |
 
 Drivers with heavier dependencies are separate modules in this
 repository, so importing one package does not pull in the others'
