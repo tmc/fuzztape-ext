@@ -3,6 +3,7 @@ package rafttest
 import (
 	_ "embed"
 	"fmt"
+	"math"
 
 	"go.etcd.io/raft/v3"
 	"go.etcd.io/raft/v3/raftpb"
@@ -12,6 +13,24 @@ import (
 
 //go:embed raft.tla
 var raftTLASource []byte
+
+// LogEntry is one entry in a server's Raft log exposed to the TLA+ spec.
+type LogEntry struct {
+	Term int
+	Data string
+}
+
+// ReadyHandler persists a node's Ready batch to st and queues outgoing
+// messages via send. The default handler persists Snapshot, Entries, and
+// HardState to st before calling send(rd.Messages).
+type ReadyHandler func(nodeID uint64, st *raft.MemoryStorage, rd raft.Ready, send func([]*raftpb.Message))
+
+// ClusterOptions configures [NewClusterWithOptions].
+type ClusterOptions struct {
+	// OnReady overrides how each node persists Ready batches and sends messages.
+	// Nil uses the standard durable order (persist HardState & Entries, then send).
+	OnReady ReadyHandler
+}
 
 // Spec parses and binds the embedded RaftTrace TLA+ specification for a
 // cluster of n servers (IDs 1..n).
@@ -34,18 +53,28 @@ type node struct {
 }
 
 // Cluster is an in-process cluster of etcd raft RawNode instances with an
-// explicit in-flight message queue for deterministic schedule-driven testing.
+// explicit in-flight message queue and crash/restart support.
 type Cluster struct {
 	nodes    map[uint64]*node
 	ids      []uint64
 	inFlight []*raftpb.Message
+	onReady  ReadyHandler
 }
 
 // NewCluster creates an in-process cluster of n etcd raft RawNode instances
-// (IDs 1..n), each backed by raft.MemoryStorage.
+// (IDs 1..n) with durable Ready persistence.
 func NewCluster(n int) (*Cluster, error) {
+	return NewClusterWithOptions(n, ClusterOptions{})
+}
+
+// NewClusterWithOptions creates a cluster configured by opts.
+func NewClusterWithOptions(n int, opts ClusterOptions) (*Cluster, error) {
 	if n <= 0 {
 		return nil, fmt.Errorf("rafttest: cluster size must be > 0, got %d", n)
+	}
+	onReady := opts.OnReady
+	if onReady == nil {
+		onReady = DefaultReadyHandler
 	}
 	peers := make([]raft.Peer, n)
 	ids := make([]uint64, n)
@@ -56,20 +85,13 @@ func NewCluster(n int) (*Cluster, error) {
 	}
 
 	c := &Cluster{
-		nodes: make(map[uint64]*node, n),
-		ids:   ids,
+		nodes:   make(map[uint64]*node, n),
+		ids:     ids,
+		onReady: onReady,
 	}
 	for _, id := range ids {
 		st := raft.NewMemoryStorage()
-		rn, err := raft.NewRawNode(&raft.Config{
-			ID:              id,
-			ElectionTick:    5,
-			HeartbeatTick:   1,
-			Storage:         st,
-			MaxSizePerMsg:   1 << 20,
-			MaxInflightMsgs: 256,
-			Logger:          discardLogger{},
-		})
+		rn, err := newRawNode(id, st)
 		if err != nil {
 			return nil, fmt.Errorf("rafttest: node %d: %w", id, err)
 		}
@@ -81,6 +103,35 @@ func NewCluster(n int) (*Cluster, error) {
 		c.drainReady(nd)
 	}
 	return c, nil
+}
+
+func newRawNode(id uint64, st *raft.MemoryStorage) (*raft.RawNode, error) {
+	return raft.NewRawNode(&raft.Config{
+		ID:              id,
+		ElectionTick:    5,
+		HeartbeatTick:   1,
+		Storage:         st,
+		MaxSizePerMsg:   1 << 20,
+		MaxInflightMsgs: 256,
+		Logger:          discardLogger{},
+	})
+}
+
+// DefaultReadyHandler persists Snapshot, Entries, and HardState to st before
+// sending outgoing messages (the required Raft durability order).
+func DefaultReadyHandler(_ uint64, st *raft.MemoryStorage, rd raft.Ready, send func([]*raftpb.Message)) {
+	if !raft.IsEmptySnap(rd.Snapshot) {
+		_ = st.ApplySnapshot(rd.Snapshot)
+	}
+	if len(rd.Entries) > 0 {
+		_ = st.Append(rd.Entries)
+	}
+	if !raft.IsEmptyHardState(rd.HardState) {
+		_ = st.SetHardState(rd.HardState)
+	}
+	if len(rd.Messages) > 0 {
+		send(rd.Messages)
+	}
 }
 
 // PendingMessages returns the number of undelivered raft messages in flight.
@@ -147,25 +198,57 @@ func (c *Cluster) Campaign(nodeID uint64) error {
 	return nil
 }
 
-// Snapshot returns the observable TLA+ state across all nodes in c.
+// Restart crashes nodeID (discarding all volatile RawNode state) and restarts
+// a fresh RawNode from its persisted MemoryStorage (HardState + entries only).
+func (c *Cluster) Restart(nodeID uint64) error {
+	nd, ok := c.nodes[nodeID]
+	if !ok {
+		return fmt.Errorf("rafttest: unknown node %d", nodeID)
+	}
+	rn, err := newRawNode(nodeID, nd.storage)
+	if err != nil {
+		return fmt.Errorf("rafttest: restart node %d: %w", nodeID, err)
+	}
+	nd.rn = rn
+	c.drainReady(nd)
+	return nil
+}
+
+// Snapshot returns the observable TLA+ state across all nodes in c, including
+// each node's full persisted log of [LogEntry] values.
 func (c *Cluster) Snapshot() tlaplus.State {
 	terms := make(map[int]int, len(c.ids))
 	states := make(map[int]string, len(c.ids))
 	votes := make(map[int]int, len(c.ids))
 	commits := make(map[int]int, len(c.ids))
-	logLens := make(map[int]int, len(c.ids))
+	logs := make(map[int][]LogEntry, len(c.ids))
 
 	for _, id := range c.ids {
 		nd := c.nodes[id]
 		st := nd.rn.Status()
 		hs, _, _ := nd.storage.InitialState()
+		firstIdx, _ := nd.storage.FirstIndex()
 		lastIdx, _ := nd.storage.LastIndex()
+
+		var entries []LogEntry
+		if lastIdx >= firstIdx {
+			raw, err := nd.storage.Entries(firstIdx, lastIdx+1, math.MaxUint64)
+			if err == nil {
+				entries = make([]LogEntry, len(raw))
+				for i, e := range raw {
+					entries[i] = LogEntry{
+						Term: int(e.GetTerm()),
+						Data: fmt.Sprintf("%d:%s", e.GetType(), string(e.GetData())),
+					}
+				}
+			}
+		}
 
 		k := int(id)
 		terms[k] = int(hs.GetTerm())
 		votes[k] = int(hs.GetVote())
 		commits[k] = int(hs.GetCommit())
-		logLens[k] = int(lastIdx)
+		logs[k] = entries
 		switch st.RaftState {
 		case raft.StateLeader:
 			states[k] = "Leader"
@@ -180,7 +263,7 @@ func (c *Cluster) Snapshot() tlaplus.State {
 		"state":       states,
 		"votedFor":    votes,
 		"commitIndex": commits,
-		"logLen":      logLens,
+		"log":         logs,
 	}
 }
 
@@ -189,18 +272,9 @@ func (c *Cluster) drainReady(nd *node) {
 		return
 	}
 	rd := nd.rn.Ready()
-	if !raft.IsEmptySnap(rd.Snapshot) {
-		_ = nd.storage.ApplySnapshot(rd.Snapshot)
-	}
-	if len(rd.Entries) > 0 {
-		_ = nd.storage.Append(rd.Entries)
-	}
-	if !raft.IsEmptyHardState(rd.HardState) {
-		_ = nd.storage.SetHardState(rd.HardState)
-	}
-	if len(rd.Messages) > 0 {
-		c.inFlight = append(c.inFlight, rd.Messages...)
-	}
+	c.onReady(nd.id, nd.storage, rd, func(msgs []*raftpb.Message) {
+		c.inFlight = append(c.inFlight, msgs...)
+	})
 	nd.rn.Advance(rd)
 }
 

@@ -82,6 +82,30 @@ func ExampleCluster_Campaign() {
 	// <nil> true
 }
 
+func ExampleNewClusterWithOptions() {
+	c, err := rafttest.NewClusterWithOptions(3, rafttest.ClusterOptions{
+		OnReady: rafttest.DefaultReadyHandler,
+	})
+	fmt.Println(c != nil, err)
+	// Output:
+	// true <nil>
+}
+
+func ExampleDefaultReadyHandler() {
+	var h rafttest.ReadyHandler = rafttest.DefaultReadyHandler
+	fmt.Println(h != nil)
+	// Output:
+	// true
+}
+
+func ExampleCluster_Restart() {
+	c, _ := rafttest.NewCluster(3)
+	_ = c.Campaign(1)
+	fmt.Println(c.Restart(1))
+	// Output:
+	// <nil>
+}
+
 func ExampleCluster_Snapshot() {
 	c, _ := rafttest.NewCluster(3)
 	snap := c.Snapshot()
