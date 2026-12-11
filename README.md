@@ -13,6 +13,7 @@ fuzztape itself.
 | [mutant](mutant) | Require that a Machine catches planted bugs |
 | [pipenet](pipenet) | An in-memory network with tape-drawn faults |
 | [shims/hegel](shims/hegel) | Drop-in for hegel.dev/go/hegel: change the import path and hegel-go tests run on fuzztape |
+| [suitehealth](suitehealth) | Per-test coverage stability (R=3 flake detection) and overlap summary |
 
 Drivers with heavier dependencies are separate modules in this
 repository, so importing one package does not pull in the others'
