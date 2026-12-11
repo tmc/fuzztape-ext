@@ -21,5 +21,6 @@ dependencies.
 
 | Driver | Purpose |
 |---|---|
+| [controllertest](controllertest) | Kubernetes controller-runtime driver (fake client + envtest) |
 | [macostest](macostest) | Native macOS Accessibility (AX) driver (darwin-only) |
 | [tuitest](tuitest) | Headless PTY and VT100 terminal driver |
