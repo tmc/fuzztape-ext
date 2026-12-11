@@ -44,3 +44,27 @@ END
 	// Output:
 	// kernel=branch_kernel launches=2 bbs=2/3 edges=2 bitmap=[3 2 0] counters=65536
 }
+
+func ExampleMarkCoverage() {
+	const raw = `NVBITCOV 1
+KERNEL 0 1 0 2 branch_kernel
+BB 0 0 0x0 101 5 4
+BB 0 1 0x50 102 3 0
+EDGE 101 4
+END
+`
+	m, err := nvbittest.Parse(strings.NewReader(raw))
+	if err != nil {
+		panic(err)
+	}
+	tab, err := nvbittest.NewExtCovTable(m.ExtCovLayout(nvbittest.DefaultExtCovSlots))
+	if err != nil {
+		panic(err)
+	}
+	if err := nvbittest.MarkCoverage(tab, m); err != nil {
+		panic(err)
+	}
+	fmt.Printf("slots=%d digest_prefix=%s\n", tab.Layout().Counters, tab.Layout().Digest[:7])
+	// Output:
+	// slots=4096 digest_prefix=sha256:
+}
