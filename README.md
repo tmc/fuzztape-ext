@@ -10,6 +10,7 @@ fuzztape itself.
 |---|---|
 | [decay](decay) | Static lint for zombie tests, unchecked Machines, and deleted tests |
 | [distribution](distribution) | Check that a generator's outcomes match an expected distribution |
+| [flaky](flaky) | Measure replay reproduction rates (N/M) and shrink nondeterministic failures |
 | [mutant](mutant) | Require that a Machine catches planted bugs |
 | [pipenet](pipenet) | An in-memory network with tape-drawn faults |
 | [shims/hegel](shims/hegel) | Drop-in for hegel.dev/go/hegel: change the import path and hegel-go tests run on fuzztape |
