@@ -1,0 +1,18 @@
+# fuzztape-exp
+
+Experimental packages for [fuzztape](https://github.com/tmc/fuzztape).
+
+These packages carry no compatibility promise: their APIs may change or
+disappear in any commit. A package that proves useful graduates into
+fuzztape itself.
+
+| Package | Purpose |
+|---|---|
+| [distribution](distribution) | Check that a generator's outcomes match an expected distribution |
+| [mutant](mutant) | Require that a Machine catches planted bugs |
+| [pipenet](pipenet) | An in-memory network with tape-drawn faults |
+| [hegel](hegel) | Run hegel-go property and stateful tests on fuzztape |
+
+Drivers with heavier dependencies are separate modules in this
+repository, so importing one package does not pull in the others'
+dependencies.
