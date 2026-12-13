@@ -236,42 +236,6 @@ func TestStaleResponseRace(t *testing.T) {
 			}
 		}
 
-		if mode == "replay_suite" {
-			buggyPS := newProfileServer(false)
-			defer buggyPS.close()
-			fixedPS := newProfileServer(true)
-			defer fixedPS.close()
-
-			var buggyLoaded, fixedLoaded bool
-			for i := 1; i <= 5; i++ {
-				t.Run(fmt.Sprintf("replay-%d", i), func(t *testing.T) {
-					subDir := t.TempDir()
-					t.Chdir(subDir)
-					var executions int
-					defer func() {
-						t.Logf("REPLAY_RUN=%d EXECUTIONS=%d", i, executions)
-						if _, err := os.Stat(filepath.Join(subDir, "testdata")); err == nil {
-							t.Errorf("unexpected testdata directory created during replay")
-						}
-					}()
-					newRaceMachine(b, buggyPS, &buggyLoaded, &executions).Run(t, cases)
-				})
-			}
-			t.Run("replay-fixed", func(t *testing.T) {
-				subDir := t.TempDir()
-				t.Chdir(subDir)
-				var executions int
-				defer func() {
-					t.Logf("REPLAY_FIXED EXECUTIONS=%d", executions)
-					if _, err := os.Stat(filepath.Join(subDir, "testdata")); err == nil {
-						t.Errorf("unexpected testdata directory created during replay")
-					}
-				}()
-				newRaceMachine(b, fixedPS, &fixedLoaded, &executions).Run(t, cases)
-			})
-			return
-		}
-
 		fixRace := mode == "fixed"
 		ps := newProfileServer(fixRace)
 		defer ps.close()
@@ -292,6 +256,11 @@ func TestStaleResponseRace(t *testing.T) {
 					var executions int
 					defer func() {
 						t.Logf("SEED=%s EXECUTIONS=%d", seedStr, executions)
+						if os.Getenv("FUZZTAPE_BROWSER_EXPECT_NO_TESTDATA") == "1" {
+							if _, err := os.Stat(filepath.Join(subDir, "testdata")); !os.IsNotExist(err) {
+								t.Errorf("unexpected testdata directory created during replay: %v", err)
+							}
+						}
 					}()
 					newRaceMachine(b, ps, &loaded, &executions).Run(t, cases)
 				})
@@ -368,7 +337,7 @@ func TestStaleResponseRace(t *testing.T) {
 	buggyBatches := []string{"1,2", "3,4", "5,6", "7,8", "9,10"}
 	fixedBatches := []string{"1,2,3,4,5", "6,7,8,9,10"}
 
-	var firstToken string
+	var firstToken, firstSeed string
 	var firstOutput string
 
 	t.Run("buggy_detects_stale_response_race", func(t *testing.T) {
@@ -424,6 +393,7 @@ func TestStaleResponseRace(t *testing.T) {
 			detected++
 			if firstToken == "" {
 				firstToken = tok
+				firstSeed = strconv.Itoa(seed)
 				firstOutput = block
 			}
 			t.Logf("seed=%d DETECTED token=%s", seed, tok)
@@ -439,15 +409,19 @@ func TestStaleResponseRace(t *testing.T) {
 		if firstToken == "" {
 			t.Fatal("no replay token captured from buggy run")
 		}
-		out, _ := runChild("replay_suite", "45s", []string{"-fuzztape.replay=" + firstToken})
-		blocks := splitSubtests(out)
-
+		// A token is bound to the subtest that produced it. Use a fresh
+		// process for each replay so Go never adds a duplicate-name suffix.
+		replay := func(mode string) (string, error) {
+			return runChild(mode, "45s", []string{"-fuzztape.replay=" + firstToken}, "FUZZTAPE_BROWSER_SEEDS="+firstSeed, "FUZZTAPE_BROWSER_EXPECT_NO_TESTDATA=1")
+		}
+		name := "seed-" + firstSeed
+		once := "SEED=" + firstSeed + " EXECUTIONS=1\n"
 		const replayRuns = 5
 		replayed := 0
 		for i := 1; i <= replayRuns; i++ {
-			name := fmt.Sprintf("replay-%d", i)
-			block := blocks[name]
-			if !strings.Contains(out, "--- FAIL: TestStaleResponseRace/"+name+" ") {
+			out, err := replay("buggy")
+			block := splitSubtests(out)[name]
+			if err == nil || !strings.Contains(out, "--- FAIL: TestStaleResponseRace/"+name+" ") {
 				t.Errorf("replay %d/%d: expected failure, got:\n%s", i, replayRuns, block)
 				continue
 			}
@@ -455,7 +429,7 @@ func TestStaleResponseRace(t *testing.T) {
 				t.Errorf("replay %d/%d: missing stale UI race message:\n%s", i, replayRuns, block)
 				continue
 			}
-			if !strings.Contains(block, fmt.Sprintf("REPLAY_RUN=%d EXECUTIONS=1", i)) {
+			if !strings.Contains(block, once) {
 				t.Errorf("replay %d/%d: expected EXECUTIONS=1 (zero search, zero shrink), got:\n%s", i, replayRuns, block)
 				continue
 			}
@@ -471,11 +445,12 @@ func TestStaleResponseRace(t *testing.T) {
 			t.Fatalf("ft1_ replay %d/%d, want %d/%d", replayed, replayRuns, replayRuns, replayRuns)
 		}
 
-		fixedBlock := blocks["replay-fixed"]
-		if !strings.Contains(out, "--- PASS: TestStaleResponseRace/replay-fixed ") {
+		out, err := replay("fixed")
+		fixedBlock := splitSubtests(out)[name]
+		if err != nil || !strings.Contains(out, "--- PASS: TestStaleResponseRace/"+name+" ") {
 			t.Fatalf("fixed page replay of %s did not pass:\n%s", firstToken, fixedBlock)
 		}
-		if !strings.Contains(fixedBlock, "REPLAY_FIXED EXECUTIONS=1") {
+		if !strings.Contains(fixedBlock, once) {
 			t.Fatalf("fixed page replay expected EXECUTIONS=1:\n%s", fixedBlock)
 		}
 		if strings.Contains(fixedBlock, "unexpected testdata directory") {
