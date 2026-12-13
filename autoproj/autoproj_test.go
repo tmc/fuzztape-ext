@@ -226,3 +226,19 @@ func runFailFirst[M any](t *testing.T, name string, initFn func() M, updateFn fu
 		}
 	})
 }
+
+func newTestPaginator() paginator.Model {
+	p := paginator.New()
+	p.SetTotalPages(4)
+	return p
+}
+
+// TestAutoLearnBubblesPaginatorStatechart learns the paginator's first/last
+// page modes and their Page guards, and prints the chart as Mermaid with -v.
+func TestAutoLearnBubblesPaginatorStatechart(t *testing.T) {
+	chart := LearnAndVerify(t, LearnConfig[paginator.Model]{
+		Init:   newTestPaginator,
+		Update: func(m paginator.Model, msg tea.Msg) (paginator.Model, tea.Cmd) { return m.Update(msg) },
+	})
+	verifyChartTokens(t, "bubbles/paginator.Model", chart)
+}

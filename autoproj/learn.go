@@ -585,10 +585,15 @@ func LearnAndVerify[M any](t *testing.T, cfg LearnConfig[M]) *Statechart {
 			witnesses[wkey] = append([]byte(nil), curData...)
 		}
 	})
-	learnM.OnExec = func(data []byte, _ fuzztape.Result) {
-		curData = append(curData[:0], data...)
+	// Explore with Exec so each sample's witness is the input that produced it.
+	erng := rand.New(rand.NewPCG(cfg.Seed, 7))
+	for range cfg.ExploreRuns {
+		curData = make([]byte, 4+erng.IntN(60))
+		for i := range curData {
+			curData[i] = byte(erng.Uint32())
+		}
+		learnM.Exec(curData)
 	}
-	learnM.Run(t, cfg.ExploreRuns)
 
 	encode := func(w []byte) string {
 		return learnM.EncodeReplayToken(t.Name(), w)
