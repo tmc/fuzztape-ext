@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/tmc/covutil"
-	"github.com/tmc/fuzztape-ext/covbridge"
+	"github.com/tmc/fuzztape-ext/seedcover"
 	"slices"
 )
 
@@ -84,13 +84,13 @@ func TestBackendIntervals(t *testing.T) {
 			t.Errorf("interval %d: handleState count %d, want %d", i, hits, n)
 		}
 	}
-	corpus, err := covbridge.LoadCorpus(root)
+	corpus, err := seedcover.LoadCorpus(root)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, b := range corpus.Blocks() {
 		if strings.HasSuffix(b.Function.FuncName, ".handleState") && b.Index == 0 {
-			if got := corpus.WhoHits(b); !slices.Equal(got, []covbridge.Seed{"cmd-0", "cmd-2", "cmd-3"}) {
+			if got := corpus.WhoHits(b); !slices.Equal(got, []seedcover.Seed{"cmd-0", "cmd-2", "cmd-3"}) {
 				t.Errorf("bridge hits %v", got)
 			}
 			return

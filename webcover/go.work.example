@@ -10,4 +10,4 @@ replace github.com/tmc/fuzztape => ../../fuzztape
 
 replace github.com/tmc/fuzztape-examples => ../../fuzztape-examples
 
-replace github.com/tmc/fuzztape-ext/covbridge => ../covbridge
+replace github.com/tmc/fuzztape-ext/seedcover => ../seedcover

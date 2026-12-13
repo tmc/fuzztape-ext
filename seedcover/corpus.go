@@ -1,4 +1,4 @@
-package covbridge
+package seedcover
 
 import (
 	"fmt"

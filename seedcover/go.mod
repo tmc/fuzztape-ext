@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-ext/covbridge
+module github.com/tmc/fuzztape-ext/seedcover
 
 go 1.26.0
 

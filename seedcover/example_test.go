@@ -1,17 +1,17 @@
-package covbridge_test
+package seedcover_test
 
 import (
 	"fmt"
 	"os"
 
 	"github.com/tmc/covutil"
-	"github.com/tmc/fuzztape-ext/covbridge"
+	"github.com/tmc/fuzztape-ext/seedcover"
 	"github.com/tmc/fuzztape/exp/extcoverage"
 )
 
 func ExampleCapture() {
 	layout := extcoverage.Layout{Counters: 2, Digest: "build-1"}
-	p, err := covbridge.Capture(layout, []byte{0, 42})
+	p, err := seedcover.Capture(layout, []byte{0, 42})
 	fmt.Println(len(p.Profile.Counters), err)
 	// Output: 2 <nil>
 }
@@ -24,7 +24,7 @@ func Example() {
 	defer os.RemoveAll(dir)
 	layout := extcoverage.Layout{Counters: 2, Digest: "build-1"}
 	for name, data := range map[string][]byte{"a": {1, 0}, "b": {1, 1}} {
-		p, err := covbridge.Capture(layout, data)
+		p, err := seedcover.Capture(layout, data)
 		if err != nil {
 			panic(err)
 		}
@@ -33,7 +33,7 @@ func Example() {
 			panic(err)
 		}
 	}
-	c, err := covbridge.LoadCorpus(dir)
+	c, err := seedcover.LoadCorpus(dir)
 	if err != nil {
 		panic(err)
 	}

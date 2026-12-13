@@ -7,7 +7,7 @@ or select scripts that reached the added lines of a diff.
 ## Run the checkout example
 
 Run these commands in this module. The example uses sibling checkouts of
-cdp, covutil, fuzztape and fuzztape-examples plus ../covbridge. Some revisions
+cdp, covutil, fuzztape and fuzztape-examples plus ../seedcover. Some revisions
 are local. Use the workspace template if you have no local go.work.
 
 ```sh
@@ -76,7 +76,7 @@ executed a particular Go block.
   Source lines start at one. The JS and CSS columns count UTF-16 units.
   Counts in the summary are hit segments, rules and Go blocks respectively.
 - script-NNN/backend/cmd-L holds the Go interval pod for line L in step
-  mode. Pass its backend parent directory to covbridge.LoadCorpus.
+  mode. Pass its backend parent directory to seedcover.LoadCorpus.
   Aggregate pods live at backend-N. The frontend directory contains
   synthetic line pods. The command pods carry covutil manifest.json v1.
   Try `covutil query -who-hits app.js:40 "$tmp/run"`.

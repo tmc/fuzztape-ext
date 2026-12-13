@@ -30,7 +30,7 @@ dependencies.
 |---|---|
 | [autoproj](autoproj) | Zero-mapper reflection statechart & guard learner for Bubble Tea models |
 | [controllertest](controllertest) | Kubernetes controller-runtime driver (fake client + envtest) |
-| [covbridge](covbridge) | Capture foreign coverage and find or select seeds by covered block |
+| [seedcover](seedcover) | Capture foreign coverage and find or select seeds by covered block |
 | [machinegen](machinegen) | Generate a fuzztape.Machine skeleton from a Go type's exported methods |
 | [macostest](macostest) | Native macOS Accessibility (AX) driver (darwin-only) |
 | [statechart](statechart) | Strict `sc` statechart bridge and Mealy L* statechart synthesis (`statechart/learn`) |
