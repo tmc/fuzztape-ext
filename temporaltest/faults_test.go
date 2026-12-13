@@ -9,6 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tmc/fuzztape/exp/prop"
+
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/testsuite"
@@ -38,7 +40,7 @@ func TestActivityIdempotencyUnderRetry(t *testing.T) {
 	if mode := os.Getenv("TEMPORALTEST_IDEM_CHILD"); mode != "" {
 		t.Chdir(t.TempDir())
 		idempotent := mode == "fixed"
-		fuzztape.Prop(t, 40, func(ft *fuzztape.T) {
+		prop.Check(t, 40, func(ft *fuzztape.T) {
 			n := 1 + ft.IntN(3) // 1..3 attempts
 			fails := make([]bool, n)
 			for i := range n - 1 {
@@ -110,7 +112,7 @@ func TestWorkerCrashAndRestart(t *testing.T) {
 	defer func() { _ = srv.Stop() }()
 
 	var crashPoints []time.Duration
-	fuzztape.Prop(t, 6, func(ft *fuzztape.T) {
+	prop.Check(t, 6, func(ft *fuzztape.T) {
 		crashAfter := time.Duration(1+ft.IntN(4)) * 40 * time.Millisecond // 40ms, 80ms, 120ms, 160ms
 		restartAfter := time.Duration(1+ft.IntN(2)) * 20 * time.Millisecond
 		crashPoints = append(crashPoints, crashAfter)

@@ -5,11 +5,12 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
+	"github.com/tmc/fuzztape/exp/prop"
 	"github.com/tmc/fuzztape-exp/schedule"
 )
 
 func TestDrawTimedMonotonic(t *testing.T) {
-	fuzztape.Prop(t, 40, func(ft *fuzztape.T) {
+	prop.Check(t, 40, func(ft *fuzztape.T) {
 		timing := schedule.Timing{Unit: 50 * time.Millisecond, MaxStep: 500 * time.Millisecond}
 		s := schedule.Draw(ft, 6, timing, func(ft *fuzztape.T) (string, bool) {
 			return "ping", true
@@ -31,7 +32,7 @@ func TestDrawTimedMonotonic(t *testing.T) {
 }
 
 func TestDrawUntimedAndSkip(t *testing.T) {
-	fuzztape.Prop(t, 30, func(ft *fuzztape.T) {
+	prop.Check(t, 30, func(ft *fuzztape.T) {
 		cancelled := false
 		s := schedule.Draw(ft, 5, schedule.Timing{}, func(ft *fuzztape.T) (string, bool) {
 			if ft.Bool() {
@@ -59,7 +60,7 @@ func TestDrawUntimedAndSkip(t *testing.T) {
 }
 
 func TestDrawSlice(t *testing.T) {
-	fuzztape.Prop(t, 30, func(ft *fuzztape.T) {
+	prop.Check(t, 30, func(ft *fuzztape.T) {
 		got := schedule.DrawSlice(ft, 4, func(ft *fuzztape.T) int { return ft.IntN(10) })
 		if len(got) > 4 {
 			ft.Fatalf("len = %d, want <= 4", len(got))

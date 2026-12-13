@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tmc/fuzztape/exp/prop"
+
 	"go.temporal.io/sdk/workflow"
 
 	"github.com/tmc/fuzztape"
@@ -150,7 +152,7 @@ func TestReplayCompatV1ToV2(t *testing.T) {
 		}
 
 		var total, clean, firstNDE atomic.Int64
-		fuzztape.Prop(t, iters, func(ft *fuzztape.T) {
+		prop.Check(t, iters, func(ft *fuzztape.T) {
 			sched := temporaltest.Draw(ft, replayBranchSpec())
 			n := total.Add(1)
 			if err := temporaltest.ReplayCompat(ctx, srv, branchV1, v2, sched, opts); err != nil {

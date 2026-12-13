@@ -11,6 +11,7 @@ import (
 	"github.com/tmc/fuzztape"
 	"github.com/tmc/fuzztape-exp/authztest"
 	"github.com/tmc/fuzztape-exp/authztest/openfgatest"
+	"github.com/tmc/fuzztape/exp/prop"
 )
 
 // GitHub-style OpenFGA authorization model with a realistic planted bug:
@@ -96,7 +97,7 @@ func TestGitHubModelIntents(t *testing.T) {
 
 		const iters = 80
 		start := time.Now()
-		fuzztape.Prop(t, iters, func(ft *fuzztape.T) {
+		prop.Check(t, iters, func(ft *fuzztape.T) {
 			tuples := drawGitHubTuples(ft)
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 			defer cancel()

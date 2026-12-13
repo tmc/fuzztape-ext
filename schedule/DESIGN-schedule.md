@@ -6,9 +6,9 @@ Four drivers independently implemented up-front schedule drawing (and one re-imp
 
 | Driver | File:Lines | Shape | Timing | Auxiliary pre-drawn state | Shrinking |
 |---|---|---|---|---|---|
-| `temporaltest` | `temporaltest/schedule.go:167-255` | `Draw(t, Spec) Schedule{Events []Event, Activities map[string][]ActivityOutcome}` | Monotonic virtual `At` in `50ms` units (`1+IntN(maxUnits)`, avoiding `t=0` startup race) | Per-activity `[]ActivityOutcome` slices (`schedule.go:236-253`) | `fuzztape.Prop` |
-| `controllertest` | `controllertest/schedule.go:200-265` | `Draw(t, Spec) Schedule{Steps []Step, Faults []Fault}` | Untimed sequence with explicit `KindAdvanceClock` steps (`1+IntN(10)` seconds) | `[]Fault` slice (`schedule.go:241-262`) | `fuzztape.Prop` |
-| `authztest` | `authztest/schedule.go:103-173` | `Draw(t, DrawSpec) Schedule{Ops []Op}` | Untimed sequence; weighted op selection (`2/6` write) + stateful `written` pool for deletes | None (schema drawn separately by `DrawSchema`) | `fuzztape.Prop` |
+| `temporaltest` | `temporaltest/schedule.go:167-255` | `Draw(t, Spec) Schedule{Events []Event, Activities map[string][]ActivityOutcome}` | Monotonic virtual `At` in `50ms` units (`1+IntN(maxUnits)`, avoiding `t=0` startup race) | Per-activity `[]ActivityOutcome` slices (`schedule.go:236-253`) | `prop.Check` |
+| `controllertest` | `controllertest/schedule.go:200-265` | `Draw(t, Spec) Schedule{Steps []Step, Faults []Fault}` | Untimed sequence with explicit `KindAdvanceClock` steps (`1+IntN(10)` seconds) | `[]Fault` slice (`schedule.go:241-262`) | `prop.Check` |
+| `authztest` | `authztest/schedule.go:103-173` | `Draw(t, DrawSpec) Schedule{Ops []Op}` | Untimed sequence; weighted op selection (`2/6` write) + stateful `written` pool for deletes | None (schema drawn separately by `DrawSchema`) | `prop.Check` |
 | `clitest` | `clitest/cleanup.go:115-172`, `clitest/synth.go:289-305` | Byte-level `minimizeTape` + `CleanupTape` on passing tapes | Untimed CLI invocations | Coverage bitset predicate (`recKeep`) | Custom ddmin + byte lowering (shrinking *passing* coverage witnesses, not failures) |
 
 ### Common Pattern Across All Schedule-Then-Run Drivers
@@ -20,7 +20,7 @@ Four drivers independently implemented up-front schedule drawing (and one re-imp
 
 ### Why `clitest`'s `minimizeTape` Is Different
 
-`fuzztape.Prop` already shrinks failing schedules drawn with `schedule.Draw` using fuzztape's choice-aware shrinker (prefix/span deletion, byte lowering, `deleteAndRaise`). `clitest/cleanup.go:115` exists only because `clitest.Synthesize` shrinks *passing* tapes while preserving a coverage bitset (`keep(Result) bool`), which is a general-purpose predicate-guided tape minimizer rather than a schedule primitive.
+`prop.Check` already shrinks failing schedules drawn with `schedule.Draw` using fuzztape's choice-aware shrinker (prefix/span deletion, byte lowering, `deleteAndRaise`). `clitest/cleanup.go:115` exists only because `clitest.Synthesize` shrinks *passing* tapes while preserving a coverage bitset (`keep(Result) bool`), which is a general-purpose predicate-guided tape minimizer rather than a schedule primitive.
 
 ## 2. Proposed API (`fuzztape-exp/schedule`)
 

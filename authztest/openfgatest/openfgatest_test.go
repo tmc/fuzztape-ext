@@ -13,6 +13,7 @@ import (
 	"github.com/tmc/fuzztape"
 	"github.com/tmc/fuzztape-exp/authztest"
 	"github.com/tmc/fuzztape-exp/authztest/openfgatest"
+	"github.com/tmc/fuzztape/exp/prop"
 )
 
 func openfgaDrawSpec(schema authztest.Schema) authztest.DrawSpec {
@@ -37,7 +38,7 @@ func TestOpenFGAVsReference(t *testing.T) {
 
 	const iters = 100
 	start := time.Now()
-	fuzztape.Prop(t, iters, func(ft *fuzztape.T) {
+	prop.Check(t, iters, func(ft *fuzztape.T) {
 		schema := authztest.DrawSchema(ft, true)
 		sched := authztest.Draw(ft, openfgaDrawSpec(schema))
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -104,7 +105,7 @@ func TestOpenFGAPlantedWrapperBug(t *testing.T) {
 		defer func() { _ = base.Close() }()
 		eng := &buggyWildcardEngine{Engine: base}
 
-		fuzztape.Prop(t, 300, func(ft *fuzztape.T) {
+		prop.Check(t, 300, func(ft *fuzztape.T) {
 			schema := authztest.DrawSchema(ft, true)
 			sched := authztest.Draw(ft, openfgaDrawSpec(schema))
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

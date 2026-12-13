@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/tmc/fuzztape/exp/prop"
+
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
 
@@ -249,7 +251,7 @@ func TestSagaProvingCase(t *testing.T) {
 		}
 		iters := 100
 		start := time.Now()
-		fuzztape.Prop(t, iters, func(ft *fuzztape.T) {
+		prop.Check(t, iters, func(ft *fuzztape.T) {
 			checkSaga(ft, cfg)
 		})
 		t.Logf("mode=%s iters=%d elapsed=%v (%.2fms/schedule)", mode, iters, time.Since(start), float64(time.Since(start).Milliseconds())/float64(iters))

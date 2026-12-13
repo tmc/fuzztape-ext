@@ -8,6 +8,7 @@ import (
 
 	"github.com/tmc/fuzztape"
 	"github.com/tmc/fuzztape-exp/authztest"
+	"github.com/tmc/fuzztape/exp/prop"
 )
 
 func TestRefEngineOperators(t *testing.T) {
@@ -129,7 +130,7 @@ func TestRefEngineCyclesTerminate(t *testing.T) {
 }
 
 func TestVerifySelfConsistencyProp(t *testing.T) {
-	fuzztape.Prop(t, 50, func(ft *fuzztape.T) {
+	prop.Check(t, 50, func(ft *fuzztape.T) {
 		schema := authztest.DrawSchema(ft, true)
 		if !strings.Contains(schema.DSL(), "schema 1.1") {
 			ft.Fatalf("invalid DSL:\n%s", schema.DSL())
