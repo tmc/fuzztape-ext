@@ -1,20 +1,27 @@
 # fuzztape-view
 
 Open a Fuzztape report in your browser, follow a recorded execution byte
-by byte, or compare it with a shrunk input. The command embeds the Punch
-and Print gallery and all its assets. Building it requires only Go 1.26.
+by byte, or compare it with a shrunk input. The command embeds the viewer
+and all three examples. Building it requires only Go 1.26.
 
 From the repository root, run any of these commands.
 
     go run ./cmd/fuzztape-view
     go run ./cmd/fuzztape-view report.jsonl
+    go run ./cmd/fuzztape-view ./run
     go run ./cmd/fuzztape-view -shrunk small.jsonl original.jsonl
     go run ./cmd/fuzztape-view -o review.html report.jsonl
     go run ./cmd/fuzztape-view -o - - < report.jsonl > review.html
 
-With no input, try **Cache expiry**. Choose **Shrunk** and step through
-the two writes. The expiry moves to 2 while the timer stays at 1.
-The next tick removes the key and the check fails.
+The viewer selects the failing operation when the trace includes one.
+The failure message stays visible as you inspect earlier steps. Select
+a row to see its input bytes and the recorded states before and after it.
+Use **Go to failure** to jump back.
+
+With no input, try **Cache expiry**. Choose **Shrunk**, focus the tape
+or operation list, then press Home to start at the first write. Step forward once.
+The expiry moves to 2 while the timer stays at 1. The next tick removes
+the key and the check fails.
 
 The command prints a loopback URL and opens the default browser. Stop
 it with Control-C. Use `-open=false` to skip opening a browser or
@@ -41,6 +48,29 @@ still fail its subsequent check. The viewer uses the reported phase and
 index and preserves that distinction. Reports can give an original
 operation count without the earlier trace.
 
+## Inspect a run
+
+Pass a single directory containing a v2 `manifest.json` and a v1
+`report.jsonl`. The two files share the 8 MiB limit. An empty report
+still shows the discovery exit status. It gives no replay verdict.
+A missing operation list on a failure leaves the error and replay
+information available.
+
+Cumulative captures belong to discovery. Isolated replay captures
+must match the selected report line, test and token. After shrinking,
+this token names the final input. The viewer checks for matching
+metadata and counter files under `cover/<collector>/<build>/run` or
+`cover/<collector>/<build>/seeds/<id>`. It does not decode counters.
+Unavailable coverage says nothing about how many lines ran.
+
+For fuzztapeui reports the adapter supplies the starting snapshot in
+`initial` and subsequent snapshots in `ops[].view`. These fields can
+appear in a run's report or a standalone file. Click a screenshot to
+inspect it at full size. Terminal snapshots show the screen, dimensions
+and cursor. Captured markup is displayed as text. The viewer never
+loads the captured URL. Screenshots and page contents are included
+in HTML exports and can contain private data.
+
 ## Record bytes
 
 For a byte-level view, write the input alongside its Exec result.
@@ -55,8 +85,9 @@ if err := tapeview.Write(w, "TestQueue", input, r); err != nil {
 Import [github.com/tmc/fuzztape-exp/tapeview](../../tapeview). The writer emits one JSON line
 with v=1 and kind=execution, a separate format from the standard report.
 It preserves hexadecimal input, the exact split offsets, operation records,
-and any failure. Calls to Exec do not normally capture state strings.
-The three examples add snapshots from their own machines. Input, arguments
+and any failure. To include state strings, call
+`tapeview.WriteStates(w, name, input, r, states)` with one string
+per operation. The three examples supply their own snapshots. Input, arguments
 and states can contain private data. Review recordings before sharing.
 
 The punched strip reads left to right. Each column is one byte with the
@@ -84,7 +115,9 @@ For a pair of executions, use `reader(host, original, { reduced })`.
 The caller supplies related runs of the same test. The viewer cannot
 prove they fail for the same reason. **Play trace** steps through
 the recorded operations. Left and right arrow keys step while the
-component has focus.
+component has focus. Home and End select the first and last operations.
+The embedded reader starts at the first operation by default. Pass
+`{ startAtFailure: true }` to match the command.
 
 The [typed entry points](web/index.d.ts) also expose individual renderers.
 
@@ -115,7 +148,5 @@ Chromium executable. The empty argument selects the built-in test report.
     node testdata/browser.mjs "$out" "" "$out/fuzztape-view"
 
 The examples in [assets/demos.json](assets/demos.json) come from
-[three Go machines](testdata/demo/main.go). To regenerate them with
-`go generate .` or test the Go exporter, use a Go workspace that
-includes this module and a checkout of github.com/tmc/fuzztape with
-Machine.Shrink and Result.Splits.
+[three Go machines](testdata/demo/main.go). Run `GOWORK=off go generate .`
+to regenerate them using the module's pinned Fuzztape version.

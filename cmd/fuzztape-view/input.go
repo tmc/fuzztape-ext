@@ -13,6 +13,7 @@ import (
 const maxInput = 8 << 20
 
 type input struct {
+	Run     *runInfo          `json:"run,omitempty"`
 	Records []json.RawMessage `json:"records,omitempty"`
 	Reduced json.RawMessage   `json:"reduced,omitempty"`
 }
@@ -50,6 +51,17 @@ type record struct {
 
 func load(names []string, shrunk string, stdin io.Reader) (input, error) {
 	var data input
+	for _, name := range names {
+		if name == "-" {
+			continue
+		}
+		if info, err := os.Stat(name); err == nil && info.IsDir() {
+			if len(names) != 1 || shrunk != "" {
+				return data, fmt.Errorf("supply a run directory by itself")
+			}
+			return loadRun(name)
+		}
+	}
 	if shrunk != "" {
 		if len(names) != 1 {
 			return data, fmt.Errorf("-shrunk requires one original execution")
@@ -82,38 +94,60 @@ func load(names []string, shrunk string, stdin io.Reader) (input, error) {
 		if remaining < 0 {
 			return data, fmt.Errorf("input exceeds 8 MiB")
 		}
-		n, line := 0, 0
-		for raw := range bytes.Lines(b) {
-			line++
-			raw = bytes.TrimSpace(raw)
-			if len(raw) == 0 {
+		entries, err := parseReport(name, b)
+		if err != nil {
+			return data, err
+		}
+		if len(entries) == 0 {
+			return data, fmt.Errorf("%s: empty report", name)
+		}
+		if shrunk != "" {
+			if len(entries) != 1 || entries[0].kind != "execution" {
+				return data, fmt.Errorf("%s: expected one execution", name)
+			}
+			if i == 1 {
+				if entries[0].test != original {
+					return data, fmt.Errorf("recordings are for different tests")
+				}
+				data.Reduced = entries[0].raw
 				continue
 			}
-			n++
-			var r record
-			if err := r.parse(raw); err != nil {
-				return data, fmt.Errorf("%s:%d: %w", name, line, err)
-			}
-			if shrunk != "" {
-				if n > 1 || r.Kind != "execution" {
-					return data, fmt.Errorf("%s: expected one execution", name)
-				}
-				if i == 1 {
-					if *r.Test != original {
-						return data, fmt.Errorf("recordings are for different tests")
-					}
-					data.Reduced = raw
-					continue
-				}
-				original = *r.Test
-			}
-			data.Records = append(data.Records, raw)
+			original = entries[0].test
 		}
-		if n == 0 {
-			return data, fmt.Errorf("%s: empty report", name)
+		for _, e := range entries {
+			data.Records = append(data.Records, e.raw)
 		}
 	}
 	return data, nil
+}
+
+// A manifest refers to physical lines, including any intervening blanks.
+type entry struct {
+	line                   int
+	kind, test, pkg, token string
+	raw                    json.RawMessage
+}
+
+func parseReport(name string, b []byte) ([]entry, error) {
+	var entries []entry
+	line := 0
+	for raw := range bytes.Lines(b) {
+		line++
+		raw = bytes.TrimSpace(raw)
+		if len(raw) == 0 {
+			continue
+		}
+		var r record
+		if err := r.parse(raw); err != nil {
+			return nil, fmt.Errorf("%s:%d: %w", name, line, err)
+		}
+		e := entry{line: line, kind: r.Kind, test: *r.Test, pkg: r.Package, raw: raw}
+		if r.Token != nil {
+			e.token = *r.Token
+		}
+		entries = append(entries, e)
+	}
+	return entries, nil
 }
 
 func (r *record) parse(raw []byte) error {
@@ -145,7 +179,7 @@ func (r *record) parse(raw []byte) error {
 	default:
 		return fmt.Errorf("unknown record kind %q", r.Kind)
 	}
-	if r.Ops == nil {
+	if r.Kind == "execution" && r.Ops == nil {
 		return fmt.Errorf("missing operation list")
 	}
 	for i, op := range r.Ops {

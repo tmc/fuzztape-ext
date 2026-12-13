@@ -1,4 +1,15 @@
+export interface Snapshot {
+  url?: string
+  title?: string
+  text?: string
+  html?: string
+  screenshot?: string
+  screen?: string
+  size?: string
+  cursor?: string
+}
 export interface Operation {
+  view?: Snapshot
   name: string
   args?: string
   outcome: 'applied' | 'rejected' | 'failed'
@@ -6,6 +17,7 @@ export interface Operation {
   state?: string
 }
 interface Header {
+  initial?: Snapshot
   v: 1
   test: string
   package?: string
@@ -61,6 +73,7 @@ export function reader(
   record: TapeRecord,
   options?: {
     reduced?: Recording
+    startAtFailure?: boolean
     onSelect?(index: number, record: Recording): void
   },
 ): Cursor

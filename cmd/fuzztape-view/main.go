@@ -2,6 +2,7 @@
 // and execution recordings. With no inputs it opens the example gallery.
 //
 //	fuzztape-view [flags] [report.jsonl ...]
+//	fuzztape-view run-directory
 //	fuzztape-view -o report.html -
 //	fuzztape-view -shrunk small.jsonl original.jsonl
 //
@@ -37,7 +38,7 @@ func run(args []string, in io.Reader, out, log io.Writer) error {
 	flags := flag.NewFlagSet("fuzztape-view", flag.ContinueOnError)
 	flags.SetOutput(log)
 	flags.Usage = func() {
-		fmt.Fprintln(log, "usage: fuzztape-view [flags] [report.jsonl ...]")
+		fmt.Fprintln(log, "usage: fuzztape-view [flags] [report.jsonl ... | run-directory]")
 		fmt.Fprintln(log, "With no inputs, show the demos. Use - to read standard input.")
 		flags.PrintDefaults()
 	}

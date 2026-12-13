@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
@@ -112,7 +112,7 @@ try {
       Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
     )
   }
-  await view(1280, 1060)
+  await view(1280, 720)
   await call('Network.emulateNetworkConditions', {
     offline: true,
     latency: 0,
@@ -130,14 +130,29 @@ try {
     window.items=s=>[...r().querySelectorAll(s)]
     window.studies=JSON.parse(document.querySelector('#data').textContent)
   `)
+  assert.equal(await js("q('.progress').textContent"), '9 / 9')
+  assert.ok(await js("q('.lower').getBoundingClientRect().bottom <= innerHeight"))
+  assert.equal(await js("q('.row[aria-pressed=true] .range').textContent"), '11')
+  assert.ok(await js("q('.info').textContent.includes(studies[0].original.ops[7].state)"))
   await snap('desktop')
+  await js("q('.row[aria-pressed=true]').focus()")
+  for (const [key, step] of [['Home', 1], ['End', 9], ['ArrowLeft', 8]]) {
+    await call('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key })
+    assert.equal(await js("q('.progress').textContent"), step + ' / 9')
+    assert.ok(await js("q('.warning p').textContent === studies[0].original.message"))
+  }
+  await js("q('.jump').click()")
+  assert.equal(await js("q('.progress').textContent"), '9 / 9')
   for (const width of [1280, 390]) {
     await view(width, width === 390 ? 844 : 1060)
     for (let k = 0; k < 3; k++) {
       await js('document.querySelectorAll("nav button")[' + k + '].click()')
       for (const j of [0, 1]) {
         await js('items(".switcher button")[' + j + '].click()')
-        if (width === 390 && k === 0 && j === 0) await snap('phone')
+        if (width === 390 && k === 0 && j === 0) {
+          await snap('phone')
+          assert.ok(await js("q('.row[aria-pressed=true]').getBoundingClientRect().bottom <= innerHeight"))
+        }
         const report = await js(`(()=>{
           const data=studies[${k}][${j}?'reduced':'original']
           const bytes=items('.byte')
@@ -224,7 +239,7 @@ try {
   await js("document.querySelector('#close').click()")
   await view(390, 844)
   await sleep(200)
-  await js("q('.jump').click()")
+  await js("q('.row').click(); q('.jump').click()")
   await snap('failure')
   assert.ok(await js("q('.byte[aria-pressed=true]').getBoundingClientRect().right<=390"))
   const command = process.argv[4]
@@ -232,12 +247,13 @@ try {
     // Start from a fresh document, as when opening a CLI export from disk.
     const page = async (name, input, ...args) => {
       const path = join(dir, name + '.html')
-      execFileSync(command, ['-o', path, ...args, '-'], { input })
+      const source = input === undefined ? args : [...args, '-']
+      execFileSync(command, ['-o', path, ...source], { input })
       const url = pathToFileURL(path).href
       await call('Page.navigate', { url })
       await wait(
         () => js('location.href === ' + JSON.stringify(url + '#report') +
-          ' && !!document.querySelector("#viewer>div")?.shadowRoot'),
+          ' && (!!document.querySelector("#viewer>div")?.shadowRoot || !document.querySelector("#run").hidden)'),
         name,
       )
       await js('window.root = () => document.querySelector("#viewer>div").shadowRoot')
@@ -263,6 +279,40 @@ try {
       assert.equal(await js('root().querySelectorAll(".byte").length'), run.hex.length / 2)
     }
     console.log('PASS preloaded report, return from gallery and paired CLI exports')
+    const run = join(dir, 'run')
+    mkdirSync(run)
+    writeFileSync(join(run, 'manifest.json'), JSON.stringify({ v: 2, discovery: { exit_status: 1 } }))
+    const log = join(run, 'report.jsonl')
+    writeFileSync(log, '')
+    await page('empty', undefined, run)
+    assert.match(await js('document.querySelector("#run").textContent'), /Exit status 1.*No report records/)
+    assert.ok(await js('document.querySelector("#save").disabled'))
+    assert.equal(await js('document.querySelector("#viewer").childElementCount'), 0)
+    const screenshot = await js('document.createElement("canvas").toDataURL("image/jpeg").split(",")[1]')
+    const row = {
+      v: 1, kind: 'failure', test: 'TestView', source: 'search', phase: 'check',
+      message: 'selection lost', token: 'final', replay: 'go test', op: 0,
+      initial: { screen: 'before', cursor: '3,0', size: '80x24' },
+      ops: [{ name: 'type', outcome: 'applied', view: { screen: 'after', cursor: '4,0' } }],
+    }
+    const browserRow = {
+      ...row,
+      initial: { screenshot, html: '</script><img src="https://invalid.example/">' },
+      ops: [{ name: 'click', outcome: 'applied', view: { screenshot } }],
+    }
+    writeFileSync(log, [row, browserRow, { ...row, ops: undefined }].map(r => JSON.stringify(r)).join('\n'))
+    await page('snapshots', undefined, run)
+    assert.match(await js('document.querySelector("#run").textContent'), /Coverage unavailable/)
+    assert.deepEqual(await js('Array.from(root().querySelectorAll(".screen"), n => n.textContent)'), ['before', 'after'])
+    assert.ok(await js('root().textContent.includes("Cursor 4,0")'))
+    await js('document.querySelector("select").selectedIndex=1;document.querySelector("select").onchange()')
+    await wait(() => js('root().querySelectorAll("img").length===2 && [...root().querySelectorAll("img")].every(i=>i.naturalWidth)'), 'JPEGs')
+    await js('root().querySelector(".zoom").click()')
+    assert.equal(await js('root().querySelector(".zoom").ariaPressed'), 'true')
+    assert.ok(await js('root().textContent.includes("</script><img")'))
+    await js('document.querySelector("select").selectedIndex=2;document.querySelector("select").onchange()')
+    assert.ok(await js('root().textContent.includes("No operation trace")'))
+    console.log('PASS empty discovery, missing coverage, missing ops, screenshots, cursor and inert HTML')
   }
   assert.deepEqual(requests, [])
   assert.deepEqual(errors, [])

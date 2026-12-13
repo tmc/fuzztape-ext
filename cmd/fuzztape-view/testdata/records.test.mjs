@@ -71,3 +71,12 @@ test('all demo recordings preserve a failure after shrinking', () => {
     assert.ok(a.ops.every((op) => op.state))
   }
 })
+
+test('missing failure trace stays empty and a search is not a replay pass', () => {
+  for (const ops of [undefined, null]) {
+    const [record] = read(JSON.stringify({ ...records[4], ops }))
+    assert.deepEqual(record.ops, [])
+    assert.equal(record.op, 7)
+  }
+  assert.throws(() => read(JSON.stringify({ ...records[1], source: 'search' })))
+})

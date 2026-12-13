@@ -32,6 +32,7 @@ export function validate(r) {
       check(r.source === 'replay' && typeof r.token === 'string', 'invalid replay record')
       return r
     case 'failure':
+      if (r.ops == null) r = { ...r, ops: [] }
       check(
         ['seed', 'search', 'replay'].includes(r.source) &&
           typeof r.token === 'string' &&

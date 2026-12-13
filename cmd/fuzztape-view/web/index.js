@@ -67,7 +67,7 @@ function drawTape(host, r, go) {
   const line = add(tape, 'div', 'roll')
   const legend = add(host, 'div', 'legend')
   const detail = add(legend, 'span')
-  add(legend, 'span', 'key', 'Punched = 1   /   MSB at top')
+  add(legend, 'span', 'key', 'Hex above · Offset below · MSB first')
   let base = -1,
     cursor = -1
   const tools = add(legend, 'div', 'tools')
@@ -111,6 +111,8 @@ function drawTape(host, r, go) {
       col.disabled = !r.ops[index]
       select(col, cursor >= 0 && cursor === index)
       col.dataset.op = index
+      if (index >= 0 && r.op === index) col.classList.add('failed')
+      if (pos === r.splits[index]) col.classList.add('boundary')
       col.title =
         'Byte ' +
         pos +
@@ -153,14 +155,50 @@ function drawTape(host, r, go) {
   }
 }
 
+// Adapter data belongs to the recorded action. Never navigate to a
+// recorded URL or install its HTML in the page.
+function snapshot(parent, label, view) {
+  const box = add(parent, 'div', 'snapshot')
+  add(box, 'strong', '', label)
+  if (!view) {
+    add(box, 'p', 'note', 'No snapshot recorded')
+    return
+  }
+  if (view.title || view.url) add(box, 'p', 'meta', [view.title, view.url].filter(Boolean).join(' · '))
+  if (typeof view.screenshot === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(view.screenshot)) {
+    const zoom = button(box, '', () => select(zoom, zoom.getAttribute('aria-pressed') !== 'true'), 'zoom')
+    zoom.title = 'Toggle full size'
+    select(zoom, false)
+    const image = add(zoom, 'img')
+    image.alt = label + ' screenshot'
+    image.src = 'data:image/jpeg;base64,' + view.screenshot
+  }
+  if (view.screen != null || view.cursor || view.size) {
+    add(box, 'p', 'meta', [view.size, view.cursor && 'Cursor ' + view.cursor].filter(Boolean).join(' · '))
+    add(box, 'pre', 'screen', view.screen || '')
+  }
+  for (const key of ['text', 'html']) {
+    if (!view[key]) continue
+    const more = add(box, 'details')
+    add(more, 'summary', '', key === 'html' ? 'HTML source' : 'Page text')
+    add(more, 'pre', 'value', view[key])
+  }
+}
+
 function drawOperations(host, r, go) {
+  const execution = r.kind === 'execution'
   const grid = add(host, 'div', 'grid')
-  const list = add(grid, 'div', 'list')
+  const views = add(host, 'div', 'snapshots')
+  const table = add(grid, 'div', execution ? 'operations execution' : 'operations')
+  const columns = add(table, 'div', 'columns')
+  for (const label of ['#', 'Operation', 'Arguments', 'Result']) add(columns, 'span', '', label)
+  if (execution) add(columns, 'span', 'range', 'Bytes')
+  const list = add(table, 'div', 'list')
   const info = add(grid, 'div', 'info')
   info.setAttribute('aria-live', 'polite')
   const rows = r.ops.map((op, i) => {
     const row = button(list, '', () => go(i), 'row')
-    add(row, 'span', 'number', String(i + 1).padStart(2, '0'))
+    add(row, 'span', 'number', String(i + 1).padStart(2, '0')).title = String(i + 1)
     row.title = [op.name, op.args].filter(Boolean).join(' · ')
     add(row, 'strong', '', op.name)
     add(row, 'span', 'args', op.args)
@@ -171,6 +209,11 @@ function drawOperations(host, r, go) {
       'outcome ' + (failed ? 'failure' : op.outcome),
       failed ? r.phase + ' failed' : op.outcome,
     )
+    if (execution) {
+      const { start, end } = span(r, i)
+      const range = start + 1 === end ? String(start) : start + '–' + (end - 1)
+      add(row, 'span', 'range', range).title = range
+    }
     return row
   })
   return (i) => {
@@ -183,24 +226,35 @@ function drawOperations(host, r, go) {
     if (op.args) add(h, 'code', '', op.args)
     field(info, 'Outcome', op.outcome)
     field(info, 'Reason', op.reason)
-    field(info, 'State after', op.state)
-    if (r.phase && r.op === i) {
-      const warning = add(info, 'div', 'warning')
-      add(warning, 'strong', '', r.phase + ' failed')
-      add(warning, 'p', '', r.message)
-      if (r.site) add(warning, 'code', '', r.site)
-    } else if (r.phase && r.op >= 0) {
-      const jump = button(info, 'Jump to failure   →', () => go(r.op), 'jump')
-      jump.title = 'Operation ' + (r.op + 1)
+    const previous = r.ops[i - 1]
+    const before = i === 0 ? r.initial : previous?.view
+    if (previous?.state !== before?.screen) field(info, 'State before', previous?.state)
+    if (op.state !== op.view?.screen) field(info, 'State after', op.state)
+    views.replaceChildren()
+    if (before || op.view) {
+      snapshot(views, 'Before', before)
+      snapshot(views, 'After', op.view)
+    }
+    if (host.classList.contains('component') && r.phase && r.op >= 0) {
+      failure(info, r, go).disabled = i === r.op
     }
   }
+}
+
+function failure(host, r, go) {
+  const warning = add(host, 'div', 'warning')
+  add(warning, 'strong', '', r.phase + ' failed at #' + (r.op + 1))
+  const message = add(warning, 'div')
+  add(message, 'p', '', r.message)
+  if (r.site) add(message, 'code', '', r.site)
+  return button(warning, 'Go to failure', () => go(r.op), 'jump')
 }
 
 function drawReduction(host, original, reduced, choose) {
   const a = original?.ops.length ?? reduced.shrunk_from,
     b = reduced.ops.length
   const head = add(host, 'div', 'head')
-  add(head, 'h2', '', 'Shrinking')
+  add(head, 'h2', '', 'Shrink comparison')
   add(head, 'span', 'micro', count(Math.abs(a - b), 'operation') + (b > a ? ' added' : ' removed'))
   const rows = [a, b].map((n, i) => {
     const row = button(host, '', () => choose(i), 'compare')
@@ -227,7 +281,7 @@ function drawReduction(host, original, reduced, choose) {
 
 // A standalone view and the combined reader share the same seek contract.
 function part(host, r, opts, draw) {
-  validate(r)
+  r = validate(r)
   if (!r.ops?.length && draw === drawOperations) throw new TypeError('no recorded operations')
   const m = mount(host, 'component')
   const update = draw(m.body, r, (i) => {
@@ -248,13 +302,14 @@ export function operations(host, record, opts = {}) {
   return part(host, record, opts, drawOperations)
 }
 function pair(a, b) {
-  validate(a)
-  validate(b)
+  a = validate(a)
+  b = validate(b)
   if (![a, b].every((r) => ['execution', 'failure'].includes(r.kind)) || a.test !== b.test)
     throw new TypeError('expected two executions of the same test')
+  return [a, b]
 }
 export function reduction(host, original, reduced, opts = {}) {
-  pair(original, reduced)
+  ;[original, reduced] = pair(original, reduced)
   const m = mount(host, 'component')
   const update = drawReduction(m.body, original, reduced, (i) => {
     update(i)
@@ -287,9 +342,9 @@ function summary(parent, r) {
     add(section, 'p', 'note', 'No operation trace was recorded.')
 }
 
-export function reader(host, original, { reduced, onSelect } = {}) {
-  if (reduced) pair(original, reduced)
-  else validate(original)
+export function reader(host, original, { reduced, startAtFailure = false, onSelect } = {}) {
+  if (reduced) [original, reduced] = pair(original, reduced)
+  else original = validate(original)
   const m = mount(host, 'reader')
   const panel = add(m.body, 'div', 'panel')
   let r, cursor, timer, play, prev, next, progress, paint, compare
@@ -328,14 +383,15 @@ export function reader(host, original, { reduced, onSelect } = {}) {
   function choose(index) {
     stop()
     // Compare the failure itself when switching between two failing inputs.
-    const atFailure = r?.op >= 0 && cursor === r.op
+    const atFailure = r ? r.op >= 0 && cursor === r.op : startAtFailure
     r = index ? reduced : original
     panel.replaceChildren()
     compare?.(reduced ? index : 1)
     const hasOps = (r.kind === 'execution' || r.kind === 'failure') && r.ops.length > 0
     const top = add(panel, 'div', 'head')
     const label = add(top, 'div', 'heading')
-    add(label, 'h2', '', r.kind === 'execution' ? 'Input tape' : r.test)
+    add(label, 'h2', '', r.test)
+    if (hasOps) add(label, 'span', 'micro', count(r.ops.length, 'op'))
     if (r.kind === 'execution') add(label, 'span', 'micro', count(r.hex.length / 2, 'byte'))
     if (reduced) {
       const switcher = add(top, 'div', 'switcher')
@@ -350,7 +406,9 @@ export function reader(host, original, { reduced, onSelect } = {}) {
     if (!hasOps) {
       if (r.kind === 'execution') drawTape(panel, r, seek)(-1)
       summary(panel, r)
+      if (r.initial) snapshot(panel, 'Initial view', r.initial)
     } else {
+      const jump = r.phase && r.op >= 0 ? failure(panel, r, seek) : null
       const inspectTape = drawTape(panel, r, seek)
       const controls = add(panel, 'div', 'controls')
       const group = add(controls, 'div', 'transport')
@@ -376,16 +434,12 @@ export function reader(host, original, { reduced, onSelect } = {}) {
       progress = add(group, 'span', 'progress')
       next = button(group, '→', () => seek(cursor + 1), 'step')
       next.setAttribute('aria-label', 'Next operation')
-      const fail = r.phase
-      add(
-        controls,
-        'span',
-        'verdict ' + (fail ? 'failure' : ''),
-        fail ? fail + ' failed' + (r.op >= 0 ? ' at ' + (r.op + 1) : '') : 'Execution complete',
-      )
+      if (!r.phase) add(controls, 'span', 'verdict', 'Execution complete')
+      add(controls, 'span', 'hint', '← → Step   ·   Home / End')
       if (r.op === -1) summary(panel, r)
       const inspectOp = drawOperations(panel, r, seek)
       paint = (i) => {
+        if (jump) jump.disabled = i === r.op
         inspectTape(i)
         inspectOp(i)
       }
@@ -405,9 +459,15 @@ export function reader(host, original, { reduced, onSelect } = {}) {
   choose(0)
   m.body.addEventListener('keydown', (e) => {
     if (e.altKey || e.metaKey || e.ctrlKey || !r.ops?.length) return
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    let i
+    switch (e.key) {
+      case 'ArrowLeft': i = cursor - 1; break
+      case 'ArrowRight': i = cursor + 1; break
+      case 'Home': i = 0; break
+      case 'End': i = r.ops.length - 1; break
+      default: return
+    }
     e.preventDefault()
-    const i = cursor + (e.key === 'ArrowLeft' ? -1 : 1)
     if (r.ops[i]) seek(i)
   })
   return {
