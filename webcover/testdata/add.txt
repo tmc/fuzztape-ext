@@ -1,0 +1,10 @@
+navigate /
+wait-js 'window.__shopState != null'
+wait-visible '#add-widget'
+click '#add-widget'
+wait-js 'window.__shopState.items === 1'
+wait-visible '#to-shipping'
+click '#to-shipping'
+wait-visible '#shipping-select'
+text '#status'
+stdout 'Items: 1'

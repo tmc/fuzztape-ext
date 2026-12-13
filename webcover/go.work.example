@@ -1,0 +1,13 @@
+go 1.26.3
+
+use .
+
+replace github.com/tmc/cdp => ../../cdp
+
+replace github.com/tmc/covutil => ../../covutil
+
+replace github.com/tmc/fuzztape => ../../fuzztape
+
+replace github.com/tmc/fuzztape-examples => ../../fuzztape-examples
+
+replace github.com/tmc/fuzztape-exp/covbridge => ../covbridge
