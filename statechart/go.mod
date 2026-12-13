@@ -3,7 +3,7 @@ module github.com/tmc/fuzztape-exp/statechart
 go 1.26
 
 require (
-	github.com/tmc/fuzztape v0.6.0
+	github.com/tmc/fuzztape v0.5.0
 	github.com/tmc/sc v0.0.0
 	google.golang.org/protobuf v1.36.5
 )
