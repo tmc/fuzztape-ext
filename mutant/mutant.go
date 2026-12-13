@@ -15,8 +15,10 @@
 package mutant
 
 import (
+	"fmt"
 	"math/rand/v2"
 	"testing"
+	"testing/synctest"
 
 	"github.com/tmc/fuzztape"
 )
@@ -153,7 +155,7 @@ func Catch[S any](m fuzztape.Machine[S], n int, seed uint64) (input []byte, r fu
 }
 
 // catch is Catch, also returning how many inputs it ran. With a non-nil
-// t it runs each input through ExecTest, in a bubble if m sets Bubble.
+// t it runs each input through Exec, in a bubble if m sets Bubble.
 func catch[S any](t *testing.T, m fuzztape.Machine[S], n int, seed uint64) (tried int, input []byte, r fuzztape.Result, ok bool) {
 	for data := range inputs(n, seed) {
 		tried++
@@ -164,11 +166,18 @@ func catch[S any](t *testing.T, m fuzztape.Machine[S], n int, seed uint64) (trie
 	return tried, nil, fuzztape.Result{}, false
 }
 
-func execOne[S any](t *testing.T, m fuzztape.Machine[S], data []byte) fuzztape.Result {
-	if t != nil {
-		return m.ExecTest(t, data)
+func execOne[S any](t *testing.T, m fuzztape.Machine[S], data []byte) (r fuzztape.Result) {
+	if t == nil || !m.Bubble {
+		return m.Exec(data)
 	}
-	return m.Exec(data)
+	// A panic on bubble exit belongs to cleanup. Keep the first failure.
+	defer func() {
+		if p := recover(); p != nil && r.Failure == nil {
+			r.Failure = &fuzztape.Failure{Phase: fuzztape.PhaseCleanup, Op: len(r.Records) - 1, Message: fmt.Sprint(p)}
+		}
+	}()
+	synctest.Test(t, func(*testing.T) { r = m.Exec(data) })
+	return r
 }
 
 // inputs yields n pseudo-random inputs from seed.
@@ -193,7 +202,7 @@ func inputs(n int, seed uint64) func(func([]byte) bool) {
 // against that bug at this budget.
 //
 // Require does not shrink. When t is a *testing.T it runs each input
-// through [fuzztape.Machine.ExecTest], so a machine that sets Bubble runs
+// through [fuzztape.Machine.Exec], so a machine that sets Bubble runs
 // in a bubble; otherwise it runs inputs through Exec, which fails
 // outside a bubble for such a machine.
 func Require[S any](t testing.TB, m fuzztape.Machine[S], n int, seed uint64, plants ...Plant[S]) {
