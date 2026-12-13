@@ -27,6 +27,7 @@ dependencies.
 
 | Driver | Purpose |
 |---|---|
+| [autoproj](autoproj) | Zero-mapper reflection statechart & guard learner for Bubble Tea models |
 | [controllertest](controllertest) | Kubernetes controller-runtime driver (fake client + envtest) |
 | [covbridge](covbridge) | Capture foreign coverage and find or select seeds by covered block |
 | [machinegen](machinegen) | Generate a fuzztape.Machine skeleton from a Go type's exported methods |
