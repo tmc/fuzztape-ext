@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/tmc/covutil"
-	"github.com/tmc/fuzztape/extcoverage"
+	"github.com/tmc/fuzztape/exp/extcoverage"
 )
 
 func writeSeed(t *testing.T, dir, name, digest string, data ...byte) {

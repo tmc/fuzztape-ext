@@ -7,7 +7,7 @@ import (
 
 	"github.com/tmc/covutil"
 	"github.com/tmc/covutil/synthetic"
-	"github.com/tmc/fuzztape/extcoverage"
+	"github.com/tmc/fuzztape/exp/extcoverage"
 )
 
 // Capture records a completed sample before the driver resets its counters.
