@@ -100,7 +100,7 @@ if [[ ! -x "$NVCC" ]]; then
 fi
 
 if [[ -z "$OUT_DIR" ]]; then
-    OUT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/nvbittest-build.XXXXXX")
+    OUT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/nvbitcover-build.XXXXXX")
 fi
 mkdir -p "$OUT_DIR"
 

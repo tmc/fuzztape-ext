@@ -1,4 +1,4 @@
-package nvbittest
+package nvbitcover
 
 import (
 	"fmt"
@@ -26,7 +26,7 @@ func (m *CoverageMap) ExtCovLayout(slots int) extcoverage.Layout {
 func NewExtCovTable(l extcoverage.Layout) (*extcoverage.Table, error) {
 	tab, err := nvbitCov.WithLayout(l)
 	if err != nil {
-		return nil, fmt.Errorf("nvbittest: bind extcoverage table: %w", err)
+		return nil, fmt.Errorf("nvbitcover: bind extcoverage table: %w", err)
 	}
 	return tab, nil
 }
@@ -39,15 +39,15 @@ func NewExtCovTable(l extcoverage.Layout) (*extcoverage.Table, error) {
 // inside an op, Check, or fuzztape.T.Cleanup — never testing.T.Cleanup).
 func MarkCoverage(tab *extcoverage.Table, m *CoverageMap) error {
 	if tab == nil {
-		return fmt.Errorf("nvbittest: mark coverage: nil table")
+		return fmt.Errorf("nvbitcover: mark coverage: nil table")
 	}
 	if m == nil {
-		return fmt.Errorf("nvbittest: mark coverage: nil coverage map")
+		return fmt.Errorf("nvbitcover: mark coverage: nil coverage map")
 	}
 	slots := tab.Layout().Counters
 	counters := m.FoldCounters(slots)
 	if err := tab.Mark(m.ExtCovLayout(slots), counters); err != nil {
-		return fmt.Errorf("nvbittest: mark coverage: %w", err)
+		return fmt.Errorf("nvbitcover: mark coverage: %w", err)
 	}
 	return nil
 }

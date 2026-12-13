@@ -1,4 +1,4 @@
-package nvbittest
+package nvbitcover
 
 import (
 	"bytes"

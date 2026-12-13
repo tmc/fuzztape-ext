@@ -1,4 +1,4 @@
-package nvbittest
+package nvbitcover
 
 import (
 	"bufio"
@@ -41,14 +41,14 @@ const (
 var (
 	// ErrNVBitNotFound reports that NVBIT_PATH is unset or does not contain
 	// libnvbit.a, nvbit.h, and nvbit_tool.h.
-	ErrNVBitNotFound = errors.New("nvbittest: nvbit installation not found")
+	ErrNVBitNotFound = errors.New("nvbitcover: nvbit installation not found")
 
 	// ErrNVCCNotFound reports that no executable nvcc compiler was found.
-	ErrNVCCNotFound = errors.New("nvbittest: nvcc not found")
+	ErrNVCCNotFound = errors.New("nvbitcover: nvcc not found")
 
 	// ErrNoCoverage reports a fail-closed liveness failure when an NVBit run
 	// observed zero kernel launches or zero executed basic blocks.
-	ErrNoCoverage = errors.New("nvbittest: no basic-block coverage recorded")
+	ErrNoCoverage = errors.New("nvbitcover: no basic-block coverage recorded")
 )
 
 // NVBitInstallation describes a validated external NVBit installation located
@@ -70,11 +70,11 @@ func LocateNVBit(override string) (NVBitInstallation, error) {
 		raw = strings.TrimSpace(os.Getenv(EnvNVBitPath))
 	}
 	if raw == "" {
-		return NVBitInstallation{}, fmt.Errorf("nvbittest: locate nvbit: %w (%s unset)", ErrNVBitNotFound, EnvNVBitPath)
+		return NVBitInstallation{}, fmt.Errorf("nvbitcover: locate nvbit: %w (%s unset)", ErrNVBitNotFound, EnvNVBitPath)
 	}
 	abs, err := filepath.Abs(raw)
 	if err != nil {
-		return NVBitInstallation{}, fmt.Errorf("nvbittest: locate nvbit: resolve %q: %w", raw, err)
+		return NVBitInstallation{}, fmt.Errorf("nvbitcover: locate nvbit: resolve %q: %w", raw, err)
 	}
 
 	candidates := []struct {
@@ -99,7 +99,7 @@ func LocateNVBit(override string) (NVBitInstallation, error) {
 			}, nil
 		}
 	}
-	return NVBitInstallation{}, fmt.Errorf("nvbittest: locate nvbit in %q: %w (need libnvbit.a, nvbit.h, nvbit_tool.h)", abs, ErrNVBitNotFound)
+	return NVBitInstallation{}, fmt.Errorf("nvbitcover: locate nvbit in %q: %w (need libnvbit.a, nvbit.h, nvbit_tool.h)", abs, ErrNVBitNotFound)
 }
 
 // FindNVCC locates an executable nvcc binary using override (if non-empty),
@@ -109,7 +109,7 @@ func FindNVCC(override string) (string, error) {
 		if isExecutableFile(raw) {
 			return raw, nil
 		}
-		return "", fmt.Errorf("nvbittest: find nvcc %q: %w", raw, ErrNVCCNotFound)
+		return "", fmt.Errorf("nvbitcover: find nvcc %q: %w", raw, ErrNVCCNotFound)
 	}
 	if cudaHome := strings.TrimSpace(os.Getenv("CUDA_HOME")); cudaHome != "" {
 		p := filepath.Join(cudaHome, "bin", "nvcc")
@@ -123,7 +123,7 @@ func FindNVCC(override string) (string, error) {
 	if p, err := exec.LookPath("nvcc"); err == nil {
 		return p, nil
 	}
-	return "", fmt.Errorf("nvbittest: find nvcc: %w", ErrNVCCNotFound)
+	return "", fmt.Errorf("nvbitcover: find nvcc: %w", ErrNVCCNotFound)
 }
 
 func isRegularFile(path string) bool {
@@ -437,13 +437,13 @@ func (m *CoverageMap) FoldCounters(slots int) []byte {
 // least one basic-block entry were observed.
 func (m *CoverageMap) CheckLiveness() error {
 	if m == nil || len(m.Kernels) == 0 {
-		return fmt.Errorf("nvbittest: liveness: %w (0 kernels observed)", ErrNoCoverage)
+		return fmt.Errorf("nvbitcover: liveness: %w (0 kernels observed)", ErrNoCoverage)
 	}
 	if m.TotalLaunches() == 0 {
-		return fmt.Errorf("nvbittest: liveness: %w (0 launches observed)", ErrNoCoverage)
+		return fmt.Errorf("nvbitcover: liveness: %w (0 launches observed)", ErrNoCoverage)
 	}
 	if m.CoveredBlocks() == 0 {
-		return fmt.Errorf("nvbittest: liveness: %w (0 basic blocks executed across %d launches)", ErrNoCoverage, m.TotalLaunches())
+		return fmt.Errorf("nvbitcover: liveness: %w (0 basic blocks executed across %d launches)", ErrNoCoverage, m.TotalLaunches())
 	}
 	return nil
 }
@@ -537,7 +537,7 @@ func (m *CoverageMap) WriteTo(w io.Writer) (int64, error) {
 		return err
 	}
 	if err := writeLine("NVBITCOV %d\n", FormatVersion); err != nil {
-		return total, fmt.Errorf("nvbittest: write header: %w", err)
+		return total, fmt.Errorf("nvbitcover: write header: %w", err)
 	}
 	if m != nil {
 		for idx, k := range m.Kernels {
@@ -547,24 +547,24 @@ func (m *CoverageMap) WriteTo(w io.Writer) (int64, error) {
 			}
 			cleanName := strings.NewReplacer("\r", " ", "\n", " ").Replace(k.Name)
 			if err := writeLine("KERNEL %d %d %d %d %s\n", idx, k.Launches, deg, len(k.Blocks), cleanName); err != nil {
-				return total, fmt.Errorf("nvbittest: write kernel %q: %w", k.Name, err)
+				return total, fmt.Errorf("nvbitcover: write kernel %q: %w", k.Name, err)
 			}
 			for _, bb := range k.Blocks {
 				if err := writeLine("BB %d %d 0x%x %d %d %d\n", idx, bb.Index, bb.Offset, bb.BlockID, bb.InstrCount, bb.Hits); err != nil {
-					return total, fmt.Errorf("nvbittest: write bb %d.%d: %w", idx, bb.Index, err)
+					return total, fmt.Errorf("nvbitcover: write bb %d.%d: %w", idx, bb.Index, err)
 				}
 			}
 		}
 		for i, c := range m.Edges {
 			if c > 0 {
 				if err := writeLine("EDGE %d %d\n", i, c); err != nil {
-					return total, fmt.Errorf("nvbittest: write edge %d: %w", i, err)
+					return total, fmt.Errorf("nvbitcover: write edge %d: %w", i, err)
 				}
 			}
 		}
 	}
 	if err := writeLine("END\n"); err != nil {
-		return total, fmt.Errorf("nvbittest: write trailer: %w", err)
+		return total, fmt.Errorf("nvbitcover: write trailer: %w", err)
 	}
 	return total, nil
 }
@@ -591,11 +591,11 @@ func Parse(r io.Reader) (*CoverageMap, error) {
 		if !sawHeader {
 			fields := strings.Fields(line)
 			if len(fields) != 2 || fields[0] != "NVBITCOV" {
-				return nil, fmt.Errorf("nvbittest: parse line %d: want NVBITCOV header, got %q", lineNo, line)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: want NVBITCOV header, got %q", lineNo, line)
 			}
 			ver, err := strconv.Atoi(fields[1])
 			if err != nil || ver != FormatVersion {
-				return nil, fmt.Errorf("nvbittest: parse line %d: unsupported format version %q", lineNo, fields[1])
+				return nil, fmt.Errorf("nvbitcover: parse line %d: unsupported format version %q", lineNo, fields[1])
 			}
 			sawHeader = true
 			continue
@@ -611,30 +611,30 @@ func Parse(r io.Reader) (*CoverageMap, error) {
 			// KERNEL <id> <launches> <degenerate> <bb_count> <name...>
 			parts := strings.SplitN(strings.TrimSpace(rest), " ", 5)
 			if len(parts) < 5 {
-				return nil, fmt.Errorf("nvbittest: parse line %d: malformed KERNEL record %q", lineNo, line)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: malformed KERNEL record %q", lineNo, line)
 			}
 			kid, err := strconv.ParseUint(parts[0], 10, 32)
 			if err != nil {
-				return nil, fmt.Errorf("nvbittest: parse line %d: kernel id: %w", lineNo, err)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: kernel id: %w", lineNo, err)
 			}
 			if _, dup := byID[uint32(kid)]; dup {
-				return nil, fmt.Errorf("nvbittest: parse line %d: duplicate kernel id %d", lineNo, kid)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: duplicate kernel id %d", lineNo, kid)
 			}
 			launches, err := strconv.ParseUint(parts[1], 10, 64)
 			if err != nil {
-				return nil, fmt.Errorf("nvbittest: parse line %d: launches: %w", lineNo, err)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: launches: %w", lineNo, err)
 			}
 			deg, err := strconv.Atoi(parts[2])
 			if err != nil || (deg != 0 && deg != 1) {
-				return nil, fmt.Errorf("nvbittest: parse line %d: invalid degenerate flag %q", lineNo, parts[2])
+				return nil, fmt.Errorf("nvbitcover: parse line %d: invalid degenerate flag %q", lineNo, parts[2])
 			}
 			bbCount, err := strconv.Atoi(parts[3])
 			if err != nil || bbCount < 0 {
-				return nil, fmt.Errorf("nvbittest: parse line %d: invalid bb count %q", lineNo, parts[3])
+				return nil, fmt.Errorf("nvbitcover: parse line %d: invalid bb count %q", lineNo, parts[3])
 			}
 			name := strings.TrimSpace(parts[4])
 			if name == "" {
-				return nil, fmt.Errorf("nvbittest: parse line %d: empty kernel name", lineNo)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: empty kernel name", lineNo)
 			}
 			kc := &KernelCoverage{
 				ID:         uint32(kid),
@@ -650,35 +650,35 @@ func Parse(r io.Reader) (*CoverageMap, error) {
 			// BB <kernel_id> <bb_idx> <offset_hex> <block_id> <instrs> <hits>
 			fields := strings.Fields(rest)
 			if len(fields) != 6 {
-				return nil, fmt.Errorf("nvbittest: parse line %d: malformed BB record %q", lineNo, line)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: malformed BB record %q", lineNo, line)
 			}
 			kid, err := strconv.ParseUint(fields[0], 10, 32)
 			if err != nil {
-				return nil, fmt.Errorf("nvbittest: parse line %d: bb kernel id: %w", lineNo, err)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: bb kernel id: %w", lineNo, err)
 			}
 			kc := byID[uint32(kid)]
 			if kc == nil {
-				return nil, fmt.Errorf("nvbittest: parse line %d: unknown kernel id %d", lineNo, kid)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: unknown kernel id %d", lineNo, kid)
 			}
 			bbIdx, err := strconv.Atoi(fields[1])
 			if err != nil || bbIdx < 0 || bbIdx >= len(kc.Blocks) {
-				return nil, fmt.Errorf("nvbittest: parse line %d: bb index %q out of range [0,%d)", lineNo, fields[1], len(kc.Blocks))
+				return nil, fmt.Errorf("nvbitcover: parse line %d: bb index %q out of range [0,%d)", lineNo, fields[1], len(kc.Blocks))
 			}
 			off, err := strconv.ParseUint(fields[2], 0, 32)
 			if err != nil {
-				return nil, fmt.Errorf("nvbittest: parse line %d: bb offset: %w", lineNo, err)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: bb offset: %w", lineNo, err)
 			}
 			bid, err := strconv.ParseInt(fields[3], 10, 32)
 			if err != nil {
-				return nil, fmt.Errorf("nvbittest: parse line %d: block id: %w", lineNo, err)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: block id: %w", lineNo, err)
 			}
 			instrs, err := strconv.Atoi(fields[4])
 			if err != nil || instrs < 0 {
-				return nil, fmt.Errorf("nvbittest: parse line %d: instr count: %w", lineNo, err)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: instr count: %w", lineNo, err)
 			}
 			hits, err := strconv.ParseUint(fields[5], 10, 64)
 			if err != nil {
-				return nil, fmt.Errorf("nvbittest: parse line %d: hits: %w", lineNo, err)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: hits: %w", lineNo, err)
 			}
 			kc.Blocks[bbIdx] = BasicBlock{
 				Index:      bbIdx,
@@ -692,30 +692,30 @@ func Parse(r io.Reader) (*CoverageMap, error) {
 			// EDGE <index> <hits>
 			fields := strings.Fields(rest)
 			if len(fields) != 2 {
-				return nil, fmt.Errorf("nvbittest: parse line %d: malformed EDGE record %q", lineNo, line)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: malformed EDGE record %q", lineNo, line)
 			}
 			idx, err := strconv.Atoi(fields[0])
 			if err != nil || idx < 0 || idx >= MapSize {
-				return nil, fmt.Errorf("nvbittest: parse line %d: edge index %q out of range [0,%d)", lineNo, fields[0], MapSize)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: edge index %q out of range [0,%d)", lineNo, fields[0], MapSize)
 			}
 			hits, err := strconv.ParseUint(fields[1], 10, 32)
 			if err != nil {
-				return nil, fmt.Errorf("nvbittest: parse line %d: edge hits: %w", lineNo, err)
+				return nil, fmt.Errorf("nvbitcover: parse line %d: edge hits: %w", lineNo, err)
 			}
 			m.Edges[idx] = uint32(hits)
 
 		default:
-			return nil, fmt.Errorf("nvbittest: parse line %d: unknown record tag %q", lineNo, tag)
+			return nil, fmt.Errorf("nvbitcover: parse line %d: unknown record tag %q", lineNo, tag)
 		}
 	}
 	if err := sc.Err(); err != nil {
-		return nil, fmt.Errorf("nvbittest: parse: scan: %w", err)
+		return nil, fmt.Errorf("nvbitcover: parse: scan: %w", err)
 	}
 	if !sawHeader {
-		return nil, fmt.Errorf("nvbittest: parse: empty input (missing NVBITCOV header)")
+		return nil, fmt.Errorf("nvbitcover: parse: empty input (missing NVBITCOV header)")
 	}
 	if !sawEnd {
-		return nil, fmt.Errorf("nvbittest: parse: truncated input (missing END trailer)")
+		return nil, fmt.Errorf("nvbitcover: parse: truncated input (missing END trailer)")
 	}
 	return m, nil
 }
@@ -724,7 +724,7 @@ func Parse(r io.Reader) (*CoverageMap, error) {
 func ParseFile(path string) (*CoverageMap, error) {
 	f, err := os.Open(path)
 	if err != nil {
-		return nil, fmt.Errorf("nvbittest: open report: %w", err)
+		return nil, fmt.Errorf("nvbitcover: open report: %w", err)
 	}
 	defer f.Close()
 	return Parse(f)
@@ -739,11 +739,11 @@ type BuildConfig struct {
 	CXX       string // optional host C++ compiler path
 }
 
-// PackageDir returns the absolute source directory of package nvbittest.
+// PackageDir returns the absolute source directory of package nvbitcover.
 func PackageDir() (string, error) {
 	_, file, _, ok := runtime.Caller(0)
 	if !ok {
-		return "", fmt.Errorf("nvbittest: locate package dir: runtime.Caller unavailable")
+		return "", fmt.Errorf("nvbitcover: locate package dir: runtime.Caller unavailable")
 	}
 	return filepath.Dir(file), nil
 }
@@ -755,7 +755,7 @@ func PackageDir() (string, error) {
 // returns an error wrapping [ErrNVCCNotFound].
 func BuildTool(ctx context.Context, cfg BuildConfig) (string, error) {
 	if strings.TrimSpace(cfg.OutDir) == "" {
-		return "", fmt.Errorf("nvbittest: build tool: empty OutDir")
+		return "", fmt.Errorf("nvbitcover: build tool: empty OutDir")
 	}
 	inst, err := LocateNVBit(cfg.NVBitPath)
 	if err != nil {
@@ -786,11 +786,11 @@ func BuildTool(ctx context.Context, cfg BuildConfig) (string, error) {
 	cmd := exec.CommandContext(ctx, "bash", args...)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return "", fmt.Errorf("nvbittest: build tool: %w\n%s", err, strings.TrimSpace(string(out)))
+		return "", fmt.Errorf("nvbitcover: build tool: %w\n%s", err, strings.TrimSpace(string(out)))
 	}
 	soPath := filepath.Join(cfg.OutDir, "libnvbit_bb_cov.so")
 	if !isRegularFile(soPath) {
-		return "", fmt.Errorf("nvbittest: build tool: expected output %q not found", soPath)
+		return "", fmt.Errorf("nvbitcover: build tool: expected output %q not found", soPath)
 	}
 	return soPath, nil
 }

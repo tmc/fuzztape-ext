@@ -1,6 +1,6 @@
 //go:build linux
 
-package nvbittest
+package nvbitcover
 
 import (
 	"bytes"

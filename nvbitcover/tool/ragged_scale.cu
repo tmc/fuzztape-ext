@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Self-contained CUDA target with a planted ragged-tile boundary defect
-// (-DTARGET_FIXED=0) and its fixed twin (-DTARGET_FIXED=1) for nvbittest.
+// (-DTARGET_FIXED=0) and its fixed twin (-DTARGET_FIXED=1) for nvbitcover.
 //
 // Stdin format:
 //   <mode> <bias> <limit> <n>

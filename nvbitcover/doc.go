@@ -1,4 +1,4 @@
-// Package nvbittest collects GPU kernel basic-block and CFG-edge coverage via
+// Package nvbitcover collects GPU kernel basic-block and CFG-edge coverage via
 // an external NVBit installation and clean-room C++/CUDA instrumentation glue.
 //
 // NVBit is never vendored, copied, or redistributed. Callers supply an
@@ -9,4 +9,4 @@
 // Parsed [CoverageMap] values expose a deterministic CFG layout [CoverageMap.Digest],
 // full and folded hit-bucketed counter slices ([CoverageMap.Counters],
 // [CoverageMap.FoldCounters]), and fail-closed liveness checks.
-package nvbittest
+package nvbitcover

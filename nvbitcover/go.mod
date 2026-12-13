@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-ext/nvbittest
+module github.com/tmc/fuzztape-ext/nvbitcover
 
 go 1.26
 

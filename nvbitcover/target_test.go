@@ -1,4 +1,4 @@
-package nvbittest
+package nvbitcover
 
 import (
 	"fmt"
@@ -68,25 +68,25 @@ func encodeTargetInput(in targetInput) string {
 func decodeTargetOutput(raw string) ([]int32, error) {
 	lines := strings.Split(strings.TrimSpace(raw), "\n")
 	if len(lines) < 2 {
-		return nil, fmt.Errorf("nvbittest: decode target output: expected 2 lines, got %d", len(lines))
+		return nil, fmt.Errorf("nvbitcover: decode target output: expected 2 lines, got %d", len(lines))
 	}
 	hdr := strings.Fields(lines[0])
 	if len(hdr) != 2 || hdr[0] != "OK" {
-		return nil, fmt.Errorf("nvbittest: decode target output: bad header %q", lines[0])
+		return nil, fmt.Errorf("nvbitcover: decode target output: bad header %q", lines[0])
 	}
 	n, err := strconv.Atoi(hdr[1])
 	if err != nil || n <= 0 {
-		return nil, fmt.Errorf("nvbittest: decode target output: invalid length %q", hdr[1])
+		return nil, fmt.Errorf("nvbitcover: decode target output: invalid length %q", hdr[1])
 	}
 	fields := strings.Fields(lines[1])
 	if len(fields) != n {
-		return nil, fmt.Errorf("nvbittest: decode target output: got %d values, want %d", len(fields), n)
+		return nil, fmt.Errorf("nvbitcover: decode target output: got %d values, want %d", len(fields), n)
 	}
 	out := make([]int32, n)
 	for i, f := range fields {
 		v, err := strconv.ParseInt(f, 10, 32)
 		if err != nil {
-			return nil, fmt.Errorf("nvbittest: decode target output[%d]: %w", i, err)
+			return nil, fmt.Errorf("nvbitcover: decode target output[%d]: %w", i, err)
 		}
 		out[i] = int32(v)
 	}

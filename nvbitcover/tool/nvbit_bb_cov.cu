@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// NVBit basic-block and CFG-edge coverage instrumentation tool for nvbittest.
+// NVBit basic-block and CFG-edge coverage instrumentation tool for nvbitcover.
 //
 // Built in two passes from this single source file by build.sh:
 //   1. Device patch TU (-DNVBITCOV_INJECT_TU -Xptxas -astoolspatch --keep-device-functions):
@@ -148,7 +148,7 @@ void trace_context(const char* event, CUcontext ctx) {
     }
 }
 
-// Deterministic positive int32 block ID matching Go nvbittest.BlockID.
+// Deterministic positive int32 block ID matching Go nvbitcover.BlockID.
 int32_t compute_block_id(const std::string& name, uint32_t bb_index) {
     uint32_t h = 2166136261u;
     for (unsigned char c : name) {
