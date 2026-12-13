@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-ext/schedule"
+	"github.com/tmc/fuzztape-ext/timeline"
 )
 
 // Kind identifies the type of an external workflow [Event].
@@ -195,7 +195,7 @@ func Draw(t *fuzztape.T, spec Spec) Schedule {
 	var events []Event
 	if len(choices) > 0 {
 		cancelled := false
-		drawn := schedule.Draw(t, maxEvents, schedule.Timing{
+		drawn := timeline.Draw(t, maxEvents, timeline.Timing{
 			Unit:    50 * time.Millisecond,
 			MaxStep: maxStep,
 		}, func(t *fuzztape.T) (Event, bool) {
@@ -247,7 +247,7 @@ func Draw(t *fuzztape.T, spec Spec) Schedule {
 			if drawFn == nil {
 				drawFn = func(*fuzztape.T) ActivityOutcome { return ActivityOutcome{} }
 			}
-			if outs := schedule.DrawSlice(t, maxCalls, drawFn); len(outs) > 0 {
+			if outs := timeline.DrawSlice(t, maxCalls, drawFn); len(outs) > 0 {
 				acts[as.Name] = outs
 			}
 		}

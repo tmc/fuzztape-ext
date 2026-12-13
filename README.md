@@ -16,6 +16,7 @@ fuzztape itself.
 | [shims/hegel](shims/hegel) | Drop-in for hegel.dev/go/hegel: change the import path and hegel-go tests run on fuzztape |
 | [suitehealth](suitehealth) | Per-test coverage stability (R=3 flake detection) and overlap summary |
 | [tapeview](tapeview) | Record executions with byte offsets and operation outcomes |
+| [timeline](timeline) | Draw timed event schedules for schedule-then-run drivers |
 
 [**fuzztape-view**](cmd/fuzztape-view) opens reports, compares recorded
 executions and writes offline HTML. Try the examples with

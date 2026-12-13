@@ -1,18 +1,18 @@
-package schedule_test
+package timeline_test
 
 import (
 	"testing"
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-ext/schedule"
+	"github.com/tmc/fuzztape-ext/timeline"
 	"github.com/tmc/fuzztape/exp/prop"
 )
 
 func TestDrawTimedMonotonic(t *testing.T) {
 	prop.Check(t, 40, func(ft *fuzztape.T) {
-		timing := schedule.Timing{Unit: 50 * time.Millisecond, MaxStep: 500 * time.Millisecond}
-		s := schedule.Draw(ft, 6, timing, func(ft *fuzztape.T) (string, bool) {
+		timing := timeline.Timing{Unit: 50 * time.Millisecond, MaxStep: 500 * time.Millisecond}
+		s := timeline.Draw(ft, 6, timing, func(ft *fuzztape.T) (string, bool) {
 			return "ping", true
 		})
 		if s.Len() > 6 {
@@ -34,7 +34,7 @@ func TestDrawTimedMonotonic(t *testing.T) {
 func TestDrawUntimedAndSkip(t *testing.T) {
 	prop.Check(t, 30, func(ft *fuzztape.T) {
 		cancelled := false
-		s := schedule.Draw(ft, 5, schedule.Timing{}, func(ft *fuzztape.T) (string, bool) {
+		s := timeline.Draw(ft, 5, timeline.Timing{}, func(ft *fuzztape.T) (string, bool) {
 			if ft.Bool() {
 				if cancelled {
 					return "", false
@@ -61,7 +61,7 @@ func TestDrawUntimedAndSkip(t *testing.T) {
 
 func TestDrawSlice(t *testing.T) {
 	prop.Check(t, 30, func(ft *fuzztape.T) {
-		got := schedule.DrawSlice(ft, 4, func(ft *fuzztape.T) int { return ft.IntN(10) })
+		got := timeline.DrawSlice(ft, 4, func(ft *fuzztape.T) int { return ft.IntN(10) })
 		if len(got) > 4 {
 			ft.Fatalf("len = %d, want <= 4", len(got))
 		}

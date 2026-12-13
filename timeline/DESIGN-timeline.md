@@ -20,7 +20,7 @@ Four drivers independently implemented up-front schedule drawing (and one re-imp
 
 ### Why `clitest`'s `minimizeTape` Is Different
 
-`prop.Check` already shrinks failing schedules drawn with `schedule.Draw` using fuzztape's choice-aware shrinker (prefix/span deletion, byte lowering, `deleteAndRaise`). `clitest/cleanup.go:115` exists only because `clitest.Synthesize` shrinks *passing* tapes while preserving a coverage bitset (`keep(Result) bool`), which is a general-purpose predicate-guided tape minimizer rather than a schedule primitive.
+`prop.Check` already shrinks failing schedules drawn with `timeline.Draw` using fuzztape's choice-aware shrinker (prefix/span deletion, byte lowering, `deleteAndRaise`). `clitest/cleanup.go:115` exists only because `clitest.Synthesize` shrinks *passing* tapes while preserving a coverage bitset (`keep(Result) bool`), which is a general-purpose predicate-guided tape minimizer rather than a schedule primitive.
 
 ## 2. Proposed API (`fuzztape-exp/schedule`)
 
@@ -53,5 +53,5 @@ func DrawSlice[A any](t *fuzztape.T, maxLen int, draw func(*fuzztape.T) A) []A
 
 - **Stays in `fuzztape-exp/schedule` (now):** `Event[E]`, `Schedule[E]`, `Timing`, `Draw`, `DrawSlice`. Drivers differ in domain event types, stateful draw pools (`authztest`'s `written` slice), and execution semantics (`ExecuteWorkflow` vs `Reconcile` vs `Verify`), so keeping execution out of `schedule` avoids an over-abstracted framework.
 - **Candidate for `fuzztape` core (later, after API review):**
-  1. `schedule.Draw` / `schedule.DrawSlice` only if 3+ drivers adopt it cleanly without fighting the abstraction.
+  1. `timeline.Draw` / `timeline.DrawSlice` only if 3+ drivers adopt it cleanly without fighting the abstraction.
   2. A core predicate-guided minimizer (replacing `clitest/cleanup.go:115`'s `minimizeTape`) only if a second consumer besides `clitest` needs shrinking *passing* tapes against an arbitrary `keep(Result) bool` predicate.
