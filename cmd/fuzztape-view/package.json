@@ -1,0 +1,25 @@
+{
+  "name": "@tmc/fuzztape-view",
+  "version": "0.0.0-preview.1",
+  "description": "Interactive tape, execution and shrink views for Fuzztape",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "web"
+  ],
+  "exports": {
+    ".": {
+      "types": "./web/index.d.ts",
+      "import": "./web/index.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test testdata/*.test.mjs"
+  },
+  "imports": {
+    "#records": "./web/records.js",
+    "#style": "./web/style.js"
+  }
+}

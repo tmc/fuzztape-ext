@@ -1,0 +1,292 @@
+[
+  {
+    "label": "Cache expiry",
+    "title": "A stale timer",
+    "description": "Refreshing a key extends its life. Step through the writes to see when the timer and the expiry time diverge.",
+    "original": {
+      "v": 1,
+      "kind": "execution",
+      "test": "TestCache",
+      "hex": "020031020101006800550201",
+      "splits": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        11,
+        12
+      ],
+      "ops": [
+        {
+          "name": "read",
+          "outcome": "rejected",
+          "reason": "the cache is empty",
+          "state": "Tick 0 · Key absent"
+        },
+        {
+          "name": "put",
+          "args": "ttl = 2",
+          "outcome": "applied",
+          "state": "Tick 0 · Key present\nTimer 2 · Expires at 2"
+        },
+        {
+          "name": "read",
+          "outcome": "applied",
+          "state": "Tick 0 · Key present\nTimer 2 · Expires at 2"
+        },
+        {
+          "name": "tick",
+          "outcome": "applied",
+          "state": "Tick 1 · Key present\nTimer 2 · Expires at 2"
+        },
+        {
+          "name": "tick",
+          "outcome": "applied",
+          "state": "Tick 2 · Key absent\nTimer 2 · Expires at 2"
+        },
+        {
+          "name": "put",
+          "args": "ttl = 1",
+          "outcome": "applied",
+          "state": "Tick 2 · Key present\nTimer 3 · Expires at 3"
+        },
+        {
+          "name": "put",
+          "args": "ttl = 6",
+          "outcome": "applied",
+          "state": "Tick 2 · Key present\nTimer 3 · Expires at 8"
+        },
+        {
+          "name": "read",
+          "outcome": "applied",
+          "state": "Tick 2 · Key present\nTimer 3 · Expires at 8"
+        },
+        {
+          "name": "tick",
+          "outcome": "applied",
+          "state": "Tick 3 · Key absent\nTimer 3 · Expires at 8"
+        }
+      ],
+      "phase": "check",
+      "op": 8,
+      "message": "Key disappeared at tick 3. It should live until tick 8."
+    },
+    "reduced": {
+      "v": 1,
+      "kind": "execution",
+      "test": "TestCache",
+      "hex": "0000000101",
+      "splits": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "ops": [
+        {
+          "name": "put",
+          "args": "ttl = 1",
+          "outcome": "applied",
+          "state": "Tick 0 · Key present\nTimer 1 · Expires at 1"
+        },
+        {
+          "name": "put",
+          "args": "ttl = 2",
+          "outcome": "applied",
+          "state": "Tick 0 · Key present\nTimer 1 · Expires at 2"
+        },
+        {
+          "name": "tick",
+          "outcome": "applied",
+          "state": "Tick 1 · Key absent\nTimer 1 · Expires at 2"
+        }
+      ],
+      "phase": "check",
+      "op": 2,
+      "message": "Key disappeared at tick 1. It should live until tick 2."
+    }
+  },
+  {
+    "label": "Stack reset",
+    "title": "An empty stack",
+    "description": "Clearing the stack removes every value but leaves its size unchanged. Watch the count drift away from the contents.",
+    "original": {
+      "v": 1,
+      "kind": "execution",
+      "test": "TestStack",
+      "hex": "010019003301007d0102",
+      "splits": [
+        0,
+        1,
+        3,
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
+      "ops": [
+        {
+          "name": "pop",
+          "outcome": "rejected",
+          "reason": "the stack is empty",
+          "state": "Stack []   ·   Size 0"
+        },
+        {
+          "name": "push",
+          "args": "25",
+          "outcome": "applied",
+          "state": "Stack [25]   ·   Size 1"
+        },
+        {
+          "name": "push",
+          "args": "51",
+          "outcome": "applied",
+          "state": "Stack [25 51]   ·   Size 2"
+        },
+        {
+          "name": "pop",
+          "outcome": "applied",
+          "state": "Stack [25]   ·   Size 1"
+        },
+        {
+          "name": "push",
+          "args": "125",
+          "outcome": "applied",
+          "state": "Stack [25 125]   ·   Size 2"
+        },
+        {
+          "name": "pop",
+          "outcome": "applied",
+          "state": "Stack [25]   ·   Size 1"
+        },
+        {
+          "name": "clear",
+          "outcome": "applied",
+          "state": "Stack []   ·   Size 1"
+        }
+      ],
+      "phase": "check",
+      "op": 6,
+      "message": "Size is 1, but the stack is empty."
+    },
+    "reduced": {
+      "v": 1,
+      "kind": "execution",
+      "test": "TestStack",
+      "hex": "000002",
+      "splits": [
+        0,
+        2,
+        3
+      ],
+      "ops": [
+        {
+          "name": "push",
+          "args": "0",
+          "outcome": "applied",
+          "state": "Stack [0]   ·   Size 1"
+        },
+        {
+          "name": "clear",
+          "outcome": "applied",
+          "state": "Stack []   ·   Size 1"
+        }
+      ],
+      "phase": "check",
+      "op": 1,
+      "message": "Size is 1, but the stack is empty."
+    }
+  },
+  {
+    "label": "Byte overflow",
+    "title": "Back to zero",
+    "description": "An eight-bit counter wraps after 255. Find the two additions that still break the rule that the counter can only grow.",
+    "original": {
+      "v": 1,
+      "kind": "execution",
+      "test": "TestCounter",
+      "hex": "001a0100350100c00040",
+      "splits": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        10
+      ],
+      "ops": [
+        {
+          "name": "add",
+          "args": "26",
+          "outcome": "applied",
+          "state": "0 + 26 → 26"
+        },
+        {
+          "name": "reset",
+          "outcome": "applied",
+          "state": "Counter reset to 0"
+        },
+        {
+          "name": "add",
+          "args": "53",
+          "outcome": "applied",
+          "state": "0 + 53 → 53"
+        },
+        {
+          "name": "reset",
+          "outcome": "applied",
+          "state": "Counter reset to 0"
+        },
+        {
+          "name": "add",
+          "args": "192",
+          "outcome": "applied",
+          "state": "0 + 192 → 192"
+        },
+        {
+          "name": "add",
+          "args": "64",
+          "outcome": "failed",
+          "state": "192 + 64 → 0"
+        }
+      ],
+      "phase": "apply",
+      "op": 5,
+      "message": "Counter fell from 192 to 0 after adding 64."
+    },
+    "reduced": {
+      "v": 1,
+      "kind": "execution",
+      "test": "TestCounter",
+      "hex": "004000c0",
+      "splits": [
+        0,
+        2,
+        4
+      ],
+      "ops": [
+        {
+          "name": "add",
+          "args": "64",
+          "outcome": "applied",
+          "state": "0 + 64 → 64"
+        },
+        {
+          "name": "add",
+          "args": "192",
+          "outcome": "failed",
+          "state": "64 + 192 → 0"
+        }
+      ],
+      "phase": "apply",
+      "op": 1,
+      "message": "Counter fell from 64 to 0 after adding 192."
+    }
+  }
+]
