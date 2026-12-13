@@ -15,7 +15,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/tuitest"
+	"github.com/tmc/fuzztape-ext/tuitest"
 )
 
 func TestMain(m *testing.M) {

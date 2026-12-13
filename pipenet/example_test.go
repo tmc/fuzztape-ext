@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/pipenet"
+	"github.com/tmc/fuzztape-ext/pipenet"
 )
 
 // A server and client over a pipe. In a test, run this inside

@@ -8,8 +8,8 @@ package learn_test
 // the pipeline, not whether a calculator's chart can be learned.
 
 import (
-	"github.com/tmc/fuzztape-exp/statechart"
-	"github.com/tmc/fuzztape-exp/statechart/learn"
+	"github.com/tmc/fuzztape-ext/statechart"
+	"github.com/tmc/fuzztape-ext/statechart/learn"
 )
 
 // calcCtlAlphabet is the abstract input alphabet matching calc.textpb's events:

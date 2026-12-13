@@ -7,7 +7,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/tmc/fuzztape-exp/clitest/internal/scriptemit"
+	"github.com/tmc/fuzztape-ext/clitest/internal/scriptemit"
 )
 
 // EmitStats summarizes how [EmitWithStats] handled step output assertions.

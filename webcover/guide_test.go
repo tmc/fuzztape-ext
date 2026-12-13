@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/webcover"
+	"github.com/tmc/fuzztape-ext/webcover"
 )
 
 func ExampleStep_Guide() {

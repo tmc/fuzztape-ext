@@ -22,7 +22,7 @@ import (
 	rscscripttest "rsc.io/script/scripttest"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/clitest/internal/covcounter"
+	"github.com/tmc/fuzztape-ext/clitest/internal/covcounter"
 )
 
 // DistillOptions configures [Distill].

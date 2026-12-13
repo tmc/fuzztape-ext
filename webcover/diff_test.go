@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tmc/fuzztape-exp/webcover"
+	"github.com/tmc/fuzztape-ext/webcover"
 )
 
 func sampleReport() *webcover.Report {

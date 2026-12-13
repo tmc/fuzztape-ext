@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/tmc/fuzztape-exp/statechart"
+	"github.com/tmc/fuzztape-ext/statechart"
 )
 
 // Diff returns a shortest input word on which a and b, machines over

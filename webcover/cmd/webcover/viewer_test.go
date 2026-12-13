@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/chromedp/chromedp"
-	"github.com/tmc/fuzztape-exp/webcover"
+	"github.com/tmc/fuzztape-ext/webcover"
 )
 
 func TestTimeline(t *testing.T) {

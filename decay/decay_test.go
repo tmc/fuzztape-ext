@@ -233,7 +233,7 @@ func TestGate1_ExpRootPackages(t *testing.T) {
 				t.Errorf("unexpected ZombieSuspect in %s: %+v", pkg, f)
 			}
 		}
-		t.Logf("fuzztape-exp/%s: tests=%d machines=%d findings=%d", pkg, rep.Tests, rep.Machines, len(rep.Findings))
+		t.Logf("fuzztape-ext/%s: tests=%d machines=%d findings=%d", pkg, rep.Tests, rep.Machines, len(rep.Findings))
 	}
 }
 

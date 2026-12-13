@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/authztest
+module github.com/tmc/fuzztape-ext/authztest
 
 go 1.26
 

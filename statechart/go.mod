@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/statechart
+module github.com/tmc/fuzztape-ext/statechart
 
 go 1.26
 

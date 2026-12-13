@@ -16,7 +16,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/browsertest"
+	"github.com/tmc/fuzztape-ext/browsertest"
 )
 
 var profileUsers = []string{"alice", "bob", "carol"}

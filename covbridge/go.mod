@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/covbridge
+module github.com/tmc/fuzztape-ext/covbridge
 
 go 1.26.0
 

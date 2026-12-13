@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/tmc/fuzztape-exp/authztest"
-	"github.com/tmc/fuzztape-exp/authztest/openfgatest"
+	"github.com/tmc/fuzztape-ext/authztest"
+	"github.com/tmc/fuzztape-ext/authztest/openfgatest"
 )
 
 func Example() {

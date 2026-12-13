@@ -12,7 +12,7 @@ import (
 	rscscripttest "rsc.io/script/scripttest"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/clitest/internal/scriptemit"
+	"github.com/tmc/fuzztape-ext/clitest/internal/scriptemit"
 )
 
 const bugsMain = `package main

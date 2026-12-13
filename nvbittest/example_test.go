@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/tmc/fuzztape-exp/nvbittest"
+	"github.com/tmc/fuzztape-ext/nvbittest"
 )
 
 func ExampleEdgeIndex() {

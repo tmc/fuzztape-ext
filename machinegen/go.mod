@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/machinegen
+module github.com/tmc/fuzztape-ext/machinegen
 
 go 1.26.0
 

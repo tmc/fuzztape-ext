@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/pipenet"
+	"github.com/tmc/fuzztape-ext/pipenet"
 )
 
 func TestServe(t *testing.T) {

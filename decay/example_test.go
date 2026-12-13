@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/tmc/fuzztape-exp/decay"
+	"github.com/tmc/fuzztape-ext/decay"
 )
 
 func Example() {

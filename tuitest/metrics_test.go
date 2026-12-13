@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/tuitest"
+	"github.com/tmc/fuzztape-ext/tuitest"
 )
 
 // TestShrinkChild is invoked as a subprocess by TestPlantedBugsShrinkMetrics

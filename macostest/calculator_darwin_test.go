@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/macostest"
+	"github.com/tmc/fuzztape-ext/macostest"
 )
 
 var calcDigits = []macostest.Selector{

@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/tuitest"
+	"github.com/tmc/fuzztape-ext/tuitest"
 )
 
 func Example() {

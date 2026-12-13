@@ -3,7 +3,7 @@ package scriptemit_test
 import (
 	"fmt"
 
-	"github.com/tmc/fuzztape-exp/clitest/internal/scriptemit"
+	"github.com/tmc/fuzztape-ext/clitest/internal/scriptemit"
 )
 
 func ExampleQuote() {

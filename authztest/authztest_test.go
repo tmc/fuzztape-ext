@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/authztest"
+	"github.com/tmc/fuzztape-ext/authztest"
 	"github.com/tmc/fuzztape/exp/prop"
 )
 

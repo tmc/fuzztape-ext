@@ -27,7 +27,7 @@ import (
 	rscscripttest "rsc.io/script/scripttest"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/clitest/internal/scriptemit"
+	"github.com/tmc/fuzztape-ext/clitest/internal/scriptemit"
 )
 
 // GeneratedHeader is the text of the first comment line of every script

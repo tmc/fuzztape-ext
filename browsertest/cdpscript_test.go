@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tmc/fuzztape-exp/browsertest"
+	"github.com/tmc/fuzztape-ext/browsertest"
 )
 
 func ExampleExportCDPScript() {

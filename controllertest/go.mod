@@ -1,10 +1,10 @@
-module github.com/tmc/fuzztape-exp/controllertest
+module github.com/tmc/fuzztape-ext/controllertest
 
 go 1.26.0
 
 require (
 	github.com/tmc/fuzztape v0.5.0
-	github.com/tmc/fuzztape-exp v0.0.0
+	github.com/tmc/fuzztape-ext v0.0.0
 	k8s.io/api v0.37.0
 	k8s.io/apiextensions-apiserver v0.37.0
 	k8s.io/apimachinery v0.37.0

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/tmc/fuzztape-exp/ltl"
+	"github.com/tmc/fuzztape-ext/ltl"
 )
 
 type queueState struct{ Depth int }

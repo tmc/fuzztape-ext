@@ -1,11 +1,11 @@
-module github.com/tmc/fuzztape-exp/temporaltest
+module github.com/tmc/fuzztape-ext/temporaltest
 
 go 1.26.0
 
 require (
 	github.com/stretchr/testify v1.10.0
 	github.com/tmc/fuzztape v0.5.0
-	github.com/tmc/fuzztape-exp v0.0.0
+	github.com/tmc/fuzztape-ext v0.0.0
 	go.temporal.io/sdk v1.53.0
 )
 

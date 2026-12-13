@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/tmc/fuzztape-exp/statechart"
+	"github.com/tmc/fuzztape-ext/statechart"
 )
 
 // A Target is a system to learn, seen through its mapper.

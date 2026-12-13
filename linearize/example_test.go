@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/tmc/fuzztape-exp/linearize"
+	"github.com/tmc/fuzztape-ext/linearize"
 )
 
 func Example() {

@@ -1,4 +1,4 @@
-# fuzztape-exp
+# fuzztape-ext
 
 Experimental packages for [fuzztape](https://github.com/tmc/fuzztape).
 

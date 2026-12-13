@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/tuitest
+module github.com/tmc/fuzztape-ext/tuitest
 
 go 1.26
 

@@ -9,7 +9,7 @@ import (
 	"go.temporal.io/sdk/workflow"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/temporaltest"
+	"github.com/tmc/fuzztape-ext/temporaltest"
 )
 
 func echoWorkflow(ctx workflow.Context, msg string) (string, error) {
@@ -126,8 +126,8 @@ func ExampleRunWithWorkerCrash() {
 
 func ExampleNewSideEffectLog() {
 	log := temporaltest.NewSideEffectLog([]bool{true, false})
-	_ = log.Apply("k", true)  // fails after recording effect
-	_ = log.Apply("k", true)  // retry succeeds without duplicating effect
+	_ = log.Apply("k", true) // fails after recording effect
+	_ = log.Apply("k", true) // retry succeeds without duplicating effect
 	fmt.Println(log.Count("k"), log.Attempts())
 	// Output:
 	// 1 2

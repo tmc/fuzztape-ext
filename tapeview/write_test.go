@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	ft "github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/tapeview"
+	"github.com/tmc/fuzztape-ext/tapeview"
 )
 
 func Example() {

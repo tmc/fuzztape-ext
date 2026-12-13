@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/tmc/fuzztape-exp/linearize"
+	"github.com/tmc/fuzztape-ext/linearize"
 )
 
 type regIn struct {

@@ -5,7 +5,7 @@
 // pure-Go engine (with choice-level shrinking, corpus persistence, and zero
 // native FFI) by swapping a single import path:
 //
-//	import "github.com/tmc/fuzztape-exp/shims/hegel"
+//	import "github.com/tmc/fuzztape-ext/shims/hegel"
 //
 // Supported surface: [Test], [Workload], [T], [TestCase], [Draw], [RunStateful],
 // [WithConcurrency], [WithBoundedConcurrency], [SuppressHealthCheck], [Pool],
@@ -21,6 +21,6 @@
 //
 // The shim is experimental. Its API mirrors hegel-go v0.10.x and changes
 // when hegel-go's does, independently of fuzztape's own API. It is a
-// separate module, github.com/tmc/fuzztape-exp/shims/hegel, so fuzztape itself
+// separate module, github.com/tmc/fuzztape-ext/shims/hegel, so fuzztape itself
 // gains nothing from it.
 package hegel

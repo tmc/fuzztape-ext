@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/tmc/fuzztape-exp/statechart"
+	"github.com/tmc/fuzztape-ext/statechart"
 )
 
 // Out is the name of the observation, and of the context variable, that

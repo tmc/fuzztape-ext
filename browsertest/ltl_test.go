@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/browsertest"
-	"github.com/tmc/fuzztape-exp/ltl"
+	"github.com/tmc/fuzztape-ext/browsertest"
+	"github.com/tmc/fuzztape-ext/ltl"
 )
 
 const spinnerPageHTML = `<!doctype html>

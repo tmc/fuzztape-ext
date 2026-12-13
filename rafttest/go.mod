@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/rafttest
+module github.com/tmc/fuzztape-ext/rafttest
 
 go 1.26
 

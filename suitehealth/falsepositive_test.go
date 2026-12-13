@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/tmc/fuzztape-exp/suitehealth"
+	"github.com/tmc/fuzztape-ext/suitehealth"
 )
 
 // TestFalsePositivesStdlibBase64 independently re-measures suitehealth's

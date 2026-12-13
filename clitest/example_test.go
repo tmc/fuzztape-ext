@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/clitest"
+	"github.com/tmc/fuzztape-ext/clitest"
 )
 
 func Example() {

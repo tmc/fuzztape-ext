@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/tmc/fuzztape-exp/machinegen"
+	"github.com/tmc/fuzztape-ext/machinegen"
 )
 
 func main() {

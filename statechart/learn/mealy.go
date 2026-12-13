@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/tmc/fuzztape-exp/statechart"
+	"github.com/tmc/fuzztape-ext/statechart"
 )
 
 // A System is one instance of a system under learning, seen through a

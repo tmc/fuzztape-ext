@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/cudatest
+module github.com/tmc/fuzztape-ext/cudatest
 
 go 1.26
 

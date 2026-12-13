@@ -18,8 +18,8 @@ import (
 	"rsc.io/script"
 	rscscripttest "rsc.io/script/scripttest"
 
-	"github.com/tmc/fuzztape-exp/clitest/internal/covcounter"
-	"github.com/tmc/fuzztape-exp/clitest/internal/overlay"
+	"github.com/tmc/fuzztape-ext/clitest/internal/covcounter"
+	"github.com/tmc/fuzztape-ext/clitest/internal/overlay"
 )
 
 // A Bin describes one program to make available to scripts.

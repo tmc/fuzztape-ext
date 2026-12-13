@@ -5,7 +5,7 @@ import (
 	"os"
 
 	"github.com/tmc/covutil"
-	"github.com/tmc/fuzztape-exp/covbridge"
+	"github.com/tmc/fuzztape-ext/covbridge"
 	"github.com/tmc/fuzztape/exp/extcoverage"
 )
 

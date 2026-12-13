@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/controllertest"
-	"github.com/tmc/fuzztape-exp/ltl"
+	"github.com/tmc/fuzztape-ext/controllertest"
+	"github.com/tmc/fuzztape-ext/ltl"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"

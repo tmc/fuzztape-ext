@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/macostest
+module github.com/tmc/fuzztape-ext/macostest
 
 go 1.26
 

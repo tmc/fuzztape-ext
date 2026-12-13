@@ -17,7 +17,7 @@ import (
 	"github.com/tmc/apple/corefoundation"
 	"github.com/tmc/apple/foundation"
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/macostest"
+	"github.com/tmc/fuzztape-ext/macostest"
 )
 
 func TestMain(m *testing.M) {

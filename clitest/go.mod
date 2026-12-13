@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/clitest
+module github.com/tmc/fuzztape-ext/clitest
 
 go 1.26
 

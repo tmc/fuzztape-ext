@@ -3,7 +3,7 @@ package distribution_test
 import (
 	"fmt"
 
-	"github.com/tmc/fuzztape-exp/distribution"
+	"github.com/tmc/fuzztape-ext/distribution"
 )
 
 // Compare reports the fit and, for each outcome, the standard error of

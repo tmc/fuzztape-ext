@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tmc/fuzztape-exp/statechart"
-	"github.com/tmc/fuzztape-exp/statechart/learn"
+	"github.com/tmc/fuzztape-ext/statechart"
+	"github.com/tmc/fuzztape-ext/statechart/learn"
 )
 
 // TestPacketFlags checks that the packet marks itself unaccepted, flags

@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
+	"github.com/tmc/fuzztape-ext/schedule"
 	"github.com/tmc/fuzztape/exp/prop"
-	"github.com/tmc/fuzztape-exp/schedule"
 )
 
 func TestDrawTimedMonotonic(t *testing.T) {

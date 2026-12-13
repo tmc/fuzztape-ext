@@ -192,7 +192,7 @@ func returnValues(ft reflect.Type, o ActivityOutcome) []any {
 		return vals
 	}
 	// Last return value in Temporal activities is error (when present).
-	lastIsErr := ft.Out(n-1).Implements(errorType)
+	lastIsErr := ft.Out(n - 1).Implements(errorType)
 	if lastIsErr {
 		vals[n-1] = o.Err
 	}

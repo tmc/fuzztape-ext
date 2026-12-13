@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp
+module github.com/tmc/fuzztape-ext
 
 go 1.26
 

@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/tuitest/examples/tviewtest
+module github.com/tmc/fuzztape-ext/tuitest/examples/tviewtest
 
 go 1.26
 
@@ -6,7 +6,7 @@ require (
 	github.com/gdamore/tcell/v2 v2.13.10
 	github.com/rivo/tview v0.42.0
 	github.com/tmc/fuzztape v0.5.0
-	github.com/tmc/fuzztape-exp/tuitest v0.0.0
+	github.com/tmc/fuzztape-ext/tuitest v0.0.0
 )
 
 require (

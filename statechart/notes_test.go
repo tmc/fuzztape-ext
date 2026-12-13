@@ -12,7 +12,7 @@ import (
 	"sync"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/statechart"
+	"github.com/tmc/fuzztape-ext/statechart"
 )
 
 // notesChart is a notes HTTP API (create, get, delete, list; owners

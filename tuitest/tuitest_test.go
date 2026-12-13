@@ -11,7 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/tuitest"
+	"github.com/tmc/fuzztape-ext/tuitest"
 )
 
 // TestMain dispatches into a tiny in-process interactive TUI app when

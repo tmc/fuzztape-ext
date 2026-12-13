@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/netemtest"
+	"github.com/tmc/fuzztape-ext/netemtest"
 )
 
 // TestLinkStatsAndUDPEcho verifies live netem packet dropping and fuzztape.Op

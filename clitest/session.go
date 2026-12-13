@@ -13,8 +13,8 @@ import (
 	"rsc.io/script"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/clitest/internal/scriptemit"
-	"github.com/tmc/fuzztape-exp/clitest/internal/covcounter"
+	"github.com/tmc/fuzztape-ext/clitest/internal/covcounter"
+	"github.com/tmc/fuzztape-ext/clitest/internal/scriptemit"
 )
 
 // A Result is the outcome of one program invocation.

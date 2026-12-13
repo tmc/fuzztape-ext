@@ -82,7 +82,7 @@ if err := tapeview.Write(w, "TestQueue", input, r); err != nil {
 }
 ```
 
-Import [github.com/tmc/fuzztape-exp/tapeview](../../tapeview). The writer emits one JSON line
+Import [github.com/tmc/fuzztape-ext/tapeview](../../tapeview). The writer emits one JSON line
 with v=1 and kind=execution, a separate format from the standard report.
 It preserves hexadecimal input, the exact split offsets, operation records,
 and any failure. To include state strings, call

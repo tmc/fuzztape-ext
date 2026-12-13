@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/cudatest"
+	"github.com/tmc/fuzztape-ext/cudatest"
 )
 
 func TestCUResultAndOpStrings(t *testing.T) {

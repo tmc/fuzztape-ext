@@ -3,7 +3,7 @@ package rafttest_test
 import (
 	"fmt"
 
-	"github.com/tmc/fuzztape-exp/rafttest"
+	"github.com/tmc/fuzztape-ext/rafttest"
 )
 
 func Example() {

@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/mutant"
+	"github.com/tmc/fuzztape-ext/mutant"
 )
 
 type stack struct {

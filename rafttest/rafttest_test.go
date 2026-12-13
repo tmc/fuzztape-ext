@@ -13,8 +13,8 @@ import (
 	"go.etcd.io/raft/v3/raftpb"
 
 	"github.com/tmc/fuzztape"
+	"github.com/tmc/fuzztape-ext/rafttest"
 	"github.com/tmc/fuzztape/tlaplus"
-	"github.com/tmc/fuzztape-exp/rafttest"
 )
 
 type raftState struct {

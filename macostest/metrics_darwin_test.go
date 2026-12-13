@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tmc/fuzztape-exp/macostest"
+	"github.com/tmc/fuzztape-ext/macostest"
 )
 
 func TestMacOSMetrics(t *testing.T) {

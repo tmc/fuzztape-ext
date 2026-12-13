@@ -8,8 +8,8 @@ import (
 	"slices"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/clitest/internal/scriptemit"
-	"github.com/tmc/fuzztape-exp/clitest/internal/covcounter"
+	"github.com/tmc/fuzztape-ext/clitest/internal/covcounter"
+	"github.com/tmc/fuzztape-ext/clitest/internal/scriptemit"
 )
 
 // SynthOptions configures [Synthesize].

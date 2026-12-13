@@ -17,7 +17,7 @@ import (
 	"go.temporal.io/sdk/workflow"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/temporaltest"
+	"github.com/tmc/fuzztape-ext/temporaltest"
 )
 
 func idempotencyWorkflow(ctx workflow.Context, key string) error {

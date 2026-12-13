@@ -5,7 +5,7 @@ import (
 	"log"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/statechart"
+	"github.com/tmc/fuzztape-ext/statechart"
 )
 
 // turnstileChart is a coin-operated turnstile. Every event is handled

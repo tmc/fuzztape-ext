@@ -5,7 +5,7 @@ import (
 	"sort"
 
 	"github.com/charmbracelet/bubbles/paginator"
-	"github.com/tmc/fuzztape-exp/autoproj"
+	"github.com/tmc/fuzztape-ext/autoproj"
 )
 
 // Project reads a model's discrete mode and numeric context by reflection,

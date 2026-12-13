@@ -19,7 +19,7 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/tmc/fuzztape-exp/webcover"
+	"github.com/tmc/fuzztape-ext/webcover"
 )
 
 //go:embed viewer.html

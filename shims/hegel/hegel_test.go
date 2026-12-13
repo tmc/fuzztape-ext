@@ -5,7 +5,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/tmc/fuzztape-exp/shims/hegel"
+	"github.com/tmc/fuzztape-ext/shims/hegel"
 )
 
 func TestStatelessProperty(t *testing.T) {

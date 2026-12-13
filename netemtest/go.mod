@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/netemtest
+module github.com/tmc/fuzztape-ext/netemtest
 
 go 1.26
 

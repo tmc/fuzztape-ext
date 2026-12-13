@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/schedule"
+	"github.com/tmc/fuzztape-ext/schedule"
 )
 
 func Example() {

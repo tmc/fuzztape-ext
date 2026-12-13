@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/tmc/fuzztape-examples/fullstackshop"
-	"github.com/tmc/fuzztape-exp/webcover/backend"
+	"github.com/tmc/fuzztape-ext/webcover/backend"
 )
 
 //go:embed assets

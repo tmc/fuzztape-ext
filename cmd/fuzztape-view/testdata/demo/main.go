@@ -10,7 +10,7 @@ import (
 	"os"
 
 	ft "github.com/tmc/fuzztape"
-	"github.com/tmc/fuzztape-exp/tapeview"
+	"github.com/tmc/fuzztape-ext/tapeview"
 )
 
 type study struct {

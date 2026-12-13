@@ -14,7 +14,7 @@ import (
 	"github.com/openfga/openfga/pkg/storage/memory"
 	"github.com/openfga/openfga/pkg/typesystem"
 
-	"github.com/tmc/fuzztape-exp/authztest"
+	"github.com/tmc/fuzztape-ext/authztest"
 )
 
 // Engine wraps an in-process OpenFGA server backed by an in-memory datastore.

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/tmc/fuzztape-exp/suitehealth"
+	"github.com/tmc/fuzztape-ext/suitehealth"
 )
 
 func Example() {

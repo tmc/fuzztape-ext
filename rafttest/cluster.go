@@ -280,15 +280,15 @@ func (c *Cluster) drainReady(nd *node) {
 
 type discardLogger struct{}
 
-func (discardLogger) Debug(...any)          {}
-func (discardLogger) Debugf(string, ...any) {}
-func (discardLogger) Error(...any)          {}
-func (discardLogger) Errorf(string, ...any) {}
-func (discardLogger) Info(...any)           {}
-func (discardLogger) Infof(string, ...any)  {}
-func (discardLogger) Warning(...any)        {}
+func (discardLogger) Debug(...any)            {}
+func (discardLogger) Debugf(string, ...any)   {}
+func (discardLogger) Error(...any)            {}
+func (discardLogger) Errorf(string, ...any)   {}
+func (discardLogger) Info(...any)             {}
+func (discardLogger) Infof(string, ...any)    {}
+func (discardLogger) Warning(...any)          {}
 func (discardLogger) Warningf(string, ...any) {}
-func (discardLogger) Fatal(...any)          {}
-func (discardLogger) Fatalf(string, ...any) {}
-func (discardLogger) Panic(...any)          {}
-func (discardLogger) Panicf(string, ...any) {}
+func (discardLogger) Fatal(...any)            {}
+func (discardLogger) Fatalf(string, ...any)   {}
+func (discardLogger) Panic(...any)            {}
+func (discardLogger) Panicf(string, ...any)   {}

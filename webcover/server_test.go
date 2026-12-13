@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/tmc/covutil"
-	"github.com/tmc/fuzztape-exp/covbridge"
+	"github.com/tmc/fuzztape-ext/covbridge"
 	"slices"
 )
 

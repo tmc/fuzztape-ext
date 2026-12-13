@@ -1,4 +1,4 @@
-module github.com/tmc/fuzztape-exp/autoproj
+module github.com/tmc/fuzztape-ext/autoproj
 
 go 1.26
 

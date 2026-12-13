@@ -11,8 +11,8 @@ import (
 	"testing"
 
 	"github.com/tmc/fuzztape"
+	"github.com/tmc/fuzztape-ext/statechart"
 	"github.com/tmc/fuzztape/corpus"
-	"github.com/tmc/fuzztape-exp/statechart"
 )
 
 func parse(t testing.TB, text string) *statechart.Chart {

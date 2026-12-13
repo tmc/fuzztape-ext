@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/tmc/fuzztape-exp/statechart"
-	"github.com/tmc/fuzztape-exp/statechart/learn"
+	"github.com/tmc/fuzztape-ext/statechart"
+	"github.com/tmc/fuzztape-ext/statechart/learn"
 )
 
 // This file holds applearn's CalcCommaSUL
