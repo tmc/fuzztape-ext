@@ -59,3 +59,17 @@ stateDiagram-v2
 The same test learns bubbles/list and bubbles/viewport.
 TestFailFirstDetectsBrokenGuard checks that a chart with a wrong guard is
 rejected.
+
+## Orthogonal regions, living oracle, and SCJSON export
+
+- `FactorRegions(chart)` groups simultaneously changing attributes into coupled
+  regions and factors independent attributes (such as `FilterState` × `Help.ShowAll`)
+  into parallel orthogonal regions with synthesized cross-region guards
+  (`!in(...)` / `in(...)`), rendered via `OrthoChart.Mermaid()`.
+- `VerifyOracle(t, baseline, sutInit, cfg)` and `DiffCharts(baseline, candidate)`
+  run a learned `Statechart` as a living mutation oracle against candidate
+  `tea.Model` implementations, shrinking counterexamples to `ft1_` replay tokens
+  and printing PR-style transition diffs.
+- `(*Statechart).SCJSON()` and `(*OrthoChart).SCJSON()` emit strict
+  `github.com/tmc/sc/gen/statecharts/v1` protojson (including sorted top-level
+  `events` declarations) compatible with `sc validate`.
