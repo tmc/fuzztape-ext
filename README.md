@@ -23,6 +23,8 @@ dependencies.
 | Driver | Purpose |
 |---|---|
 | [controllertest](controllertest) | Kubernetes controller-runtime driver (fake client + envtest) |
+| [covbridge](covbridge) | Capture foreign coverage and find or select seeds by covered block |
 | [machinegen](machinegen) | Generate a fuzztape.Machine skeleton from a Go type's exported methods |
 | [macostest](macostest) | Native macOS Accessibility (AX) driver (darwin-only) |
 | [tuitest](tuitest) | Headless PTY and VT100 terminal driver |
+| [webcover](webcover) | Join browser script commands with JavaScript, CSS, HTTP and Go coverage |
