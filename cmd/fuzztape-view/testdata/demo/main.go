@@ -28,11 +28,8 @@ func record[S any](name string, m ft.Machine[S], data []byte, states *[]string) 
 	if r.Failure == nil || len(*states) != len(r.Records) {
 		log.Fatalf("%s: unexpected execution: %+v", name, r)
 	}
-	for i, s := range *states {
-		r.Records[i].State = s
-	}
 	var buf bytes.Buffer
-	if err := tapeview.Write(&buf, name, data, r); err != nil {
+	if err := tapeview.WriteStates(&buf, name, data, r, *states); err != nil {
 		log.Fatal(err)
 	}
 	return buf.Bytes()

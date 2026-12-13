@@ -30,11 +30,21 @@ type op struct {
 }
 
 // Write writes one JSON line for the result of executing input, labeled name.
-// Pass the same bytes that were supplied to Machine.Exec or Machine.ExecTest.
+// Pass the same bytes that were supplied to Machine.Exec.
 // Write does not run the machine. It preserves a missing terminal split when
 // the last operation consumed implicit zeros past the end of the input.
 func Write(w io.Writer, name string, input []byte, r fuzztape.Result) error {
+	return WriteStates(w, name, input, r, nil)
+}
+
+// WriteStates is like [Write] but includes the state after each operation.
+// If states is non-nil, it must have one entry per record. An empty string
+// omits the state for that operation.
+func WriteStates(w io.Writer, name string, input []byte, r fuzztape.Result, states []string) error {
 	n := len(r.Records)
+	if states != nil && len(states) != n {
+		return fmt.Errorf("tapeview: %d states for %d operations", len(states), n)
+	}
 	if len(r.Splits) < n || len(r.Splits) > n+1 {
 		return fmt.Errorf("tapeview: %d offsets for %d operations", len(r.Splits), n)
 	}
@@ -49,7 +59,10 @@ func Write(w io.Writer, name string, input []byte, r fuzztape.Result) error {
 		if r.Outcome > fuzztape.Failed {
 			return fmt.Errorf("tapeview: invalid outcome for operation %d", i)
 		}
-		e.Ops[i] = op{r.Name, r.Args, r.Outcome.String(), r.Reason, r.State}
+		e.Ops[i] = op{Name: r.Name, Args: r.Args, Outcome: r.Outcome.String(), Reason: r.Reason}
+		if states != nil {
+			e.Ops[i].State = states[i]
+		}
 	}
 	if fail := r.Failure; fail != nil {
 		switch fail.Phase {

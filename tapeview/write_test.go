@@ -109,3 +109,22 @@ func TestPhases(t *testing.T) {
 		}
 	}
 }
+
+func ExampleWriteStates() {
+	r := ft.Result{Splits: []int{0, 1}, Records: []ft.Record{{Name: "tick"}}}
+	if err := tapeview.WriteStates(os.Stdout, "TestTimer", []byte{0}, r, []string{"now=1"}); err != nil {
+		fmt.Println(err)
+	}
+	// Output:
+	// {"v":1,"kind":"execution","test":"TestTimer","hex":"00","splits":[0,1],"ops":[{"name":"tick","outcome":"applied","state":"now=1"}]}
+}
+
+func TestStateCount(t *testing.T) {
+	r := ft.Result{Splits: []int{0, 1}, Records: []ft.Record{{Name: "tick"}}}
+	for _, states := range [][]string{{}, {"a", "b"}} {
+		var b bytes.Buffer
+		if err := tapeview.WriteStates(&b, "TestTimer", []byte{0}, r, states); err == nil || b.Len() != 0 {
+			t.Errorf("states %q: output %q, err %v", states, b.String(), err)
+		}
+	}
+}
