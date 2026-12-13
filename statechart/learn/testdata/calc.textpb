@@ -1,0 +1,184 @@
+# Calculator 12.0 (basic mode) as an sc statechart with data.
+#
+# Ported from calc_metadata.textpb to sc branch work/fuzztape-bridge, which adds
+# event parameters, Γ₀ from variables, typed variables, definitions,
+# observations with in_state, and two-variable comprehensions. The
+# transitions and their labels are unchanged; only how data is read is.
+#
+# Context Γ:
+#   p        completed operands: [{n, op, s0, m0, s, m}]. After p[i] the
+#            expression's value is s + m*x, x being the next operand, so ×
+#            binds tighter than + and − without a fold.
+#   cur      the operand being typed: decimal digits, "-digits", "-" or "".
+#   lastOp, lastArg   what Equals repeats.
+# Event parameters: Digit(d), Op(k), read as event.data.d and event.data.k.
+
+name: "Calculator"
+description: "macOS Calculator 12.0 basic mode, keys 0-9 + − × = delete"
+
+declarations { name: "p" type: VARIABLE_TYPE_LIST }
+declarations { name: "cur" type: VARIABLE_TYPE_STRING }
+declarations { name: "lastOp" type: VARIABLE_TYPE_STRING }
+declarations { name: "lastArg" type: VARIABLE_TYPE_STRING }
+
+variables {
+  fields { key: "p" value { list_value {} } }
+  fields { key: "cur" value { string_value: "0" } }
+  fields { key: "lastOp" value { string_value: "" } }
+  fields { key: "lastArg" value { string_value: "" } }
+}
+
+# top(): the last completed operand.
+definitions { name: "top" body { source: "context.p[size(context.p) - 1]" } }
+# operand(N, op, S, M): the record for operand N followed by op, given the
+# affine form (S, M) before it.
+definitions {
+  name: "operand" params: "N" params: "op" params: "S" params: "M"
+  body { source:
+    "cel.bind(n, double(int(N)), "
+    "{'n': N, 'op': op, 's0': S, 'm0': M, "
+    " 's': op == '×' ? S : S + M * n, "
+    " 'm': op == '×' ? M * n : (op == '+' ? 1.0 : -1.0)})" }
+}
+# group(d): digits d with thousands separators.
+definitions {
+  name: "group" params: "d"
+  body { source:
+    "size(d) <= 3 ? d "
+    ": size(d) <= 6 ? d.substring(0, size(d) - 3) + ',' + d.substring(size(d) - 3) "
+    ": size(d) <= 9 ? d.substring(0, size(d) - 6) + ',' + d.substring(size(d) - 6, size(d) - 3) + ',' + d.substring(size(d) - 3) "
+    ": d.substring(0, size(d) - 9) + ',' + d.substring(size(d) - 9, size(d) - 6) + ',' + d.substring(size(d) - 6, size(d) - 3) + ',' + d.substring(size(d) - 3)" }
+}
+# unsigned(n): n without a leading minus.
+definitions { name: "unsigned" params: "n" body { source: "n.startsWith('-') ? n.substring(1) : n" } }
+
+# The display's AX value.
+observations {
+  name: "display"
+  expression { source:
+    "in_state('MathError') ? '' : "
+    "cel.bind(p, context.p, "
+    "(lists.range(size(p)).map(i, {'n': p[i].n, 'first': i == 0, "
+    "  'suf': (size(unsigned(p[i].n)) > 3 ? ',' : '') "
+    "    + ' ' + p[i].op + ((i + 1 < size(p) ? p[i + 1].n : context.cur) != '' ? ' ' : '')}) "
+    " + [{'n': context.cur, 'first': size(p) == 0, 'suf': ''}])"
+    ".map(x, cel.bind(neg, x.n.startsWith('-') && x.n != '-', "
+    "  cel.bind(g, group(neg ? x.n.substring(1) : (x.n == '-' ? '' : x.n)), "
+    "  (x.n == '-' ? '−' : neg ? (x.first ? 'negative ' : '− ') + g : g) + x.suf)))"
+    ".join(''))" }
+}
+
+events {
+  label: "Digit"
+  parameters { fields { key: "d" value { list_value {
+    values { string_value: "0" } values { string_value: "1" }
+    values { string_value: "2" } values { string_value: "9" } } } } }
+}
+events {
+  label: "Op"
+  parameters { fields { key: "k" value { list_value {
+    values { string_value: "+" } values { string_value: "−" }
+    values { string_value: "×" } } } } }
+}
+events { label: "Equals" }
+events { label: "Delete" }
+
+root_state {
+  label: "__root__"
+  type: STATE_TYPE_OR
+  children {
+    label: "Calc"
+    type: STATE_TYPE_OR
+    is_initial: true
+    children {
+      label: "Entering"   # an operand with digits is on the display
+      type: STATE_TYPE_OR
+      is_initial: true
+      children { label: "Typing" type: STATE_TYPE_BASIC is_initial: true }
+      children { label: "Result" type: STATE_TYPE_BASIC }   # "just evaluated"
+    }
+    children { label: "LoneMinus" type: STATE_TYPE_BASIC }        # "−" with no operands
+    children { label: "OpPending" type: STATE_TYPE_BASIC }        # "2 +"
+    children { label: "MinusAfterTimes" type: STATE_TYPE_BASIC }  # "2 × −": a negative operand, not an operator
+    children {
+      label: "MathError"
+      type: STATE_TYPE_BASIC
+      metadata { fields { key: "unmodeled" value { bool_value: true } } }
+    }
+  }
+}
+
+# ---- digits ----
+transitions { label: "type-digit" from: "Typing" to: "Typing" event: "Digit"
+  actions { body { source:
+    "{'cur': context.cur == '0' ? event.data.d : context.cur == '-0' ? '-' + event.data.d : context.cur + event.data.d}" } } }
+transitions { label: "digit-after-result" from: "Result" to: "Typing" event: "Digit"
+  actions { body { source: "{'p': [], 'cur': event.data.d}" } } }
+transitions { label: "negative-operand" from: "LoneMinus" to: "Typing" event: "Digit"
+  actions { body { source: "{'cur': '-' + event.data.d}" } } }
+transitions { label: "start-operand" from: "OpPending" to: "Typing" event: "Digit"
+  actions { body { source: "{'cur': event.data.d}" } } }
+transitions { label: "negative-factor" from: "MinusAfterTimes" to: "Typing" event: "Digit"
+  actions { body { source: "{'cur': '-' + event.data.d}" } } }
+
+# ---- operators ----
+transitions { label: "leading-minus" from: "Entering" to: "LoneMinus" event: "Op"
+  guard { condition { source: "event.data.k == '−' && size(context.p) == 0 && context.cur == '0'" } }
+  actions { body { source: "{'cur': '-'}" } } }
+transitions { label: "push-op" from: "Entering" to: "OpPending" event: "Op"
+  actions { body { source:
+    "{'cur': '', 'p': context.p + [size(context.p) == 0 "
+    "  ? operand(context.cur, event.data.k, 0.0, 1.0) "
+    "  : operand(context.cur, event.data.k, top().s, top().m)]}" } } }
+transitions { label: "lone-minus-ignores-minus" from: "LoneMinus" event: "Op"
+  guard { condition { source: "event.data.k == '−'" } } }
+transitions { label: "lone-minus-dropped" from: "LoneMinus" to: "Typing" event: "Op"
+  actions { body { source: "{'cur': '0'}" } } }
+transitions { label: "minus-after-times" from: "OpPending" to: "MinusAfterTimes" event: "Op"
+  guard { condition { source: "event.data.k == '−' && top().op == '×'" } }
+  actions { body { source: "{'cur': '-'}" } } }
+transitions { label: "replace-op" from: "OpPending" event: "Op"
+  actions { body { source:
+    "{'cur': '', 'p': context.p.slice(0, size(context.p) - 1) + [operand(top().n, event.data.k, top().s0, top().m0)]}" } } }
+transitions { label: "pending-minus-ignores-minus" from: "MinusAfterTimes" event: "Op"
+  guard { condition { source: "event.data.k == '−'" } } }
+transitions { label: "pending-minus-replaced" from: "MinusAfterTimes" to: "OpPending" event: "Op"
+  actions { body { source:
+    "{'cur': '', 'p': context.p.slice(0, size(context.p) - 1) + [operand(top().n, event.data.k, top().s0, top().m0)]}" } } }
+
+# ---- equals ----
+transitions { label: "evaluate" from: "Entering" to: "Result" event: "Equals"
+  guard { condition { source: "size(context.p) > 0" } }
+  actions { body { source:
+    "{'p': [], 'cur': string(int(top().s + top().m * double(int(context.cur)))), 'lastOp': top().op, 'lastArg': context.cur}" } } }
+transitions { label: "repeat-equals" from: "Entering" to: "Result" event: "Equals"
+  guard { condition { source: "context.lastOp != ''" } }
+  actions { body { source:
+    "cel.bind(c, int(context.cur), cel.bind(a, int(context.lastArg), "
+    "{'cur': string(context.lastOp == '+' ? c + a : context.lastOp == '−' ? c - a : c * a)}))" } } }
+transitions { label: "equals-ignored" from: "Entering" event: "Equals" }
+transitions { label: "math-error" from: "LoneMinus" to: "MathError" event: "Equals" }
+transitions { label: "incomplete-equals-ignored" from: "OpPending" event: "Equals" }
+transitions { label: "pending-minus-equals-ignored" from: "MinusAfterTimes" event: "Equals" }
+
+# ---- delete ----
+transitions { label: "delete-to-lone-minus" from: "Entering" to: "LoneMinus" event: "Delete"
+  guard { condition { source: "size(context.cur) == 2 && context.cur.startsWith('-') && size(context.p) == 0" } }
+  actions { body { source: "{'cur': '-'}" } } }
+transitions { label: "delete-to-pending-minus" from: "Entering" to: "MinusAfterTimes" event: "Delete"
+  guard { condition { source: "size(context.cur) == 2 && context.cur.startsWith('-') && size(context.p) > 0" } }
+  actions { body { source: "{'cur': '-'}" } } }
+transitions { label: "delete-digit" from: "Entering" to: "Typing" event: "Delete"
+  guard { condition { source: "size(context.cur) > 1" } }
+  actions { body { source: "{'cur': context.cur.substring(0, size(context.cur) - 1)}" } } }
+transitions { label: "delete-last-digit" from: "Entering" to: "OpPending" event: "Delete"
+  guard { condition { source: "size(context.p) > 0" } }
+  actions { body { source: "{'cur': ''}" } } }
+transitions { label: "delete-to-zero" from: "Entering" to: "Typing" event: "Delete"
+  actions { body { source: "{'cur': '0'}" } } }
+transitions { label: "delete-op" from: "OpPending" to: "Typing" event: "Delete"
+  actions { body { source: "{'p': context.p.slice(0, size(context.p) - 1), 'cur': top().n}" } } }
+transitions { label: "delete-pending-minus" from: "MinusAfterTimes" to: "OpPending" event: "Delete"
+  actions { body { source: "{'cur': ''}" } } }
+transitions { label: "delete-lone-minus" from: "LoneMinus" to: "Typing" event: "Delete"
+  actions { body { source: "{'cur': '0'}" } } }

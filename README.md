@@ -31,5 +31,6 @@ dependencies.
 | [covbridge](covbridge) | Capture foreign coverage and find or select seeds by covered block |
 | [machinegen](machinegen) | Generate a fuzztape.Machine skeleton from a Go type's exported methods |
 | [macostest](macostest) | Native macOS Accessibility (AX) driver (darwin-only) |
+| [statechart](statechart) | Strict `sc` statechart bridge and Mealy L* statechart synthesis (`statechart/learn`) |
 | [tuitest](tuitest) | Headless PTY and VT100 terminal driver |
 | [webcover](webcover) | Join browser script commands with JavaScript, CSS, HTTP and Go coverage |
