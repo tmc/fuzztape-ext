@@ -15,6 +15,11 @@ fuzztape itself.
 | [pipenet](pipenet) | An in-memory network with tape-drawn faults |
 | [shims/hegel](shims/hegel) | Drop-in for hegel.dev/go/hegel: change the import path and hegel-go tests run on fuzztape |
 | [suitehealth](suitehealth) | Per-test coverage stability (R=3 flake detection) and overlap summary |
+| [tapeview](tapeview) | Record executions with byte offsets and operation outcomes |
+
+[**fuzztape-view**](cmd/fuzztape-view) opens reports, compares recorded
+executions and writes offline HTML. Try the examples with
+`go run ./cmd/fuzztape-view`.
 
 Drivers with heavier dependencies are separate modules in this
 repository, so importing one package does not pull in the others'
