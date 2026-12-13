@@ -1,0 +1,43 @@
+exec $WEBCOVER -report report.json
+stdout 'cart.txt:4\s+click\s+pass\s+1\s+0\s+0\s+1'
+stdout 'cart.txt:5\s+text\s+skipped\s+-\s+-\s+-\s+-'
+exec $WEBCOVER -report report.json -who-hits app.js:5
+stdout 'app.js:5 covered'
+stdout 'cart.txt:4 click'
+exec $WEBCOVER -report report.json -step cart.txt:4
+stdout 'request 1 POST /cart cart.txt:4'
+stdout 'response 1 cart.txt:6'
+stdout 'js app.js:5:0-5:8 add'
+exec $WEBCOVER -report report.json -diff head.patch
+stdout 'app.js:6 uncovered'
+stdout 'app.js:7 unmapped'
+stdout 'select cart.txt'
+exec $WEBCOVER -report report.json -distill
+stdout '^cart.txt$'
+! stdout 'spare'
+exec $WEBCOVER -report report.json -json -who-hits app.js:7
+stdout '"Status":"unmapped"'
+! exec $WEBCOVER -report report.json -step cart.txt:2
+stderr 'no command'
+! exec $WEBCOVER -report report.json -step broken
+stderr 'want file:line'
+! exec $WEBCOVER -report report.json -distill -who-hits app.js:6
+stderr 'choose one'
+exec $WEBCOVER -report report.json -html
+stdout 'Execution timeline'
+stdout 'const report='
+-- report.json --
+{"Mode":"step","Scripts":[{"File":"cart.txt","Steps":[
+{"Line":4,"Command":"click","Status":"pass","Pod":"cmd-4","Requests":["1 POST /cart"],"Blocks":[
+{"Layer":"js","File":"app.js","Line":5,"EndLine":5,"EndColumn":8,"Hit":true,"Function":"add"},
+{"Layer":"js","File":"app.js","Line":6,"EndLine":6,"Hit":false}]},
+{"Line":5,"Command":"text","Status":"skipped"},
+{"Line":6,"Command":"stdout","Assertion":true,"Status":"pass","Pod":"cmd-6","Responses":["1"]}]},
+{"File":"spare.txt","Steps":[{"Line":1,"Command":"text","Status":"pass","Responses":["1"]}]}]}
+-- head.patch --
+--- a/app.js
++++ b/app.js
+@@ -4,0 +5,3 @@
++call()
++miss()
++// comment
