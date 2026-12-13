@@ -3,10 +3,10 @@ package nvbittest
 import (
 	"fmt"
 
-	"github.com/tmc/fuzztape/extcoverage"
+	"github.com/tmc/fuzztape/exp/extcoverage"
 )
 
-//go:generate go run github.com/tmc/fuzztape/cmd/fuzztape covgen -n 4096 -o znvbitcov.go nvbitCov
+//go:generate go run github.com/tmc/fuzztape/exp/cmd/covgen -n 4096 -o znvbitcov.go nvbitCov
 
 // DefaultExtCovSlots is the capacity of the generated extcoverage table
 // backing [NewExtCovTable].

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tmc/fuzztape/extcoverage"
+	"github.com/tmc/fuzztape/exp/extcoverage"
 )
 
 func sampleCoverageMap(hits0, hits1 uint64, extraInstrs int) *CoverageMap {
