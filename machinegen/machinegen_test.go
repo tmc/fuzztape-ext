@@ -13,24 +13,11 @@ import (
 
 func findFuzztapeDir(t *testing.T) string {
 	t.Helper()
-	wd, err := os.Getwd()
+	out, err := exec.Command("go", "list", "-f", "{{.Dir}}", "github.com/tmc/fuzztape").CombinedOutput()
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("locate fuzztape: %v\n%s", err, out)
 	}
-	data, err := os.ReadFile(filepath.Join(wd, "..", "go.work"))
-	if err != nil {
-		t.Fatalf("read go.work: %v", err)
-	}
-	for _, line := range strings.Split(string(data), "\n") {
-		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "replace github.com/tmc/fuzztape ") {
-			if idx := strings.Index(line, "=>"); idx >= 0 {
-				return strings.TrimSpace(line[idx+2:])
-			}
-		}
-	}
-	t.Fatal("could not locate fuzztape replace dir in go.work")
-	return ""
+	return strings.TrimSpace(string(out))
 }
 
 func tempGoMod(fuzztapeDir string) string {
