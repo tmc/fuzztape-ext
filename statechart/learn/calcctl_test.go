@@ -1,7 +1,6 @@
 package learn_test
 
-// This file holds applearn's CalcControlSUL
-// (~/tmp/fuzztape/20261211-spikes/applearn/targets.go), copied with
+// This file holds applearn's CalcControlSUL with
 // its ground truth rebuilt as a learn.Mealy. It is a HAND-MADE CONTROL
 // PROJECTION of calc.textpb (an 11-state finite machine written by
 // hand, Gate 2 item 8's kind), not the calculator: learning it tests

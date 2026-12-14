@@ -15,7 +15,7 @@
 1. **`controllertest` Layer 2 (`controllertest/envtest_test.go:343-353`):** Real `kube-apiserver`, `etcd`, and `controller-runtime` Manager goroutines. Today it hand-rolls a `for range 5` subprocess replay loop to print `replays=5/5`.
 2. **`macostest` (`macostest/calculator_darwin_test.go:130-149`, `metrics_darwin_test.go:28-38`):** Real macOS Accessibility IPC against AppKit/Calculator. Hand-rolls 1-shot token replay and 3-run fixed-seed determinism loops.
 3. **`browsertest` (`browsertest/race_test.go:239-267`):** Real headless Chrome over CDP. Hand-rolls a `replay_suite` subtest loop parsing `replayTokenRe`.
-4. **`temporaltest` Layer 3 (`~/tmp/fuzztape/20261211-temporaltest/SPEC.md:73-78`):** Planned worker crash/restart + `netemtest` network faults; inherently nondeterministic across trials.
+4. **`temporaltest` Layer 3:** Planned worker crash/restart + `netemtest` network faults; inherently nondeterministic across trials.
 
 ## 2. Proposed Design
 

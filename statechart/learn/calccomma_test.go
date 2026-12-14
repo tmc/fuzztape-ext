@@ -8,8 +8,7 @@ import (
 	"github.com/tmc/fuzztape-ext/statechart/learn"
 )
 
-// This file holds applearn's CalcCommaSUL
-// (~/tmp/fuzztape/20261211-spikes/applearn/targets.go), copied. It is a
+// This file holds applearn's CalcCommaSUL. It is a
 // HAND-MADE model of the calculator's 4-digit comma threshold whose digit
 // count is hidden, used to test that Machine.Run's counterexamples, and
 // prefix guidance, drive L* refinement.

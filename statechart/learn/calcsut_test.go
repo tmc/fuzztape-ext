@@ -1,6 +1,6 @@
 // calcSUT is Gate 1's headless Calculator model (calcmodel_test.go's
 // calcModel plus calc.textpb's MathError) with its 12 planted
-// mutations, copied unchanged from ~/tmp/fuzztape/20261208-sc-gate3.
+// mutations.
 
 package learn_test
 

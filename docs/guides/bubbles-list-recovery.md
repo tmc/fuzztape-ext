@@ -112,5 +112,5 @@ Both harnesses prove that the learned chart actually catches broken behavior rat
 | `github.com/charmbracelet/bubbletea` `v1.3.10` | Public | Standard Go module proxy. |
 | `github.com/charmbracelet/lipgloss` `v1.1.0` | Public | Standard Go module proxy. |
 | `github.com/tmc/fuzztape` `v0.5.0` | Public (`c33d307`) | `autoproj` runs directly on published `v0.5.0` (`GOWORK=off`, no `Machine.OnExec` needed); the `tuisclearn` ortho/oracle prototype uses unreleased `v0.6.0` (`080e686fa`). |
-| `github.com/tmc/fuzztape-ext/autoproj` | Local (`work/autoproj-int` `6823728`) | Integrated by `EF8139CD` on `fuzztape v0.5.0`; ready for fast-forward to `fuzztape-ext` `main`. |
+| `github.com/tmc/fuzztape-ext/autoproj` | Local (`work/autoproj-int` `6823728`) | Integrated on `fuzztape v0.5.0`; ready for fast-forward to `fuzztape-ext` `main`. |
 | `github.com/tmc/sc` | Local (`work/sc-phase0-refreshed` `f83c2841`) | Needed only for `cmd/sc validate` and `cmd/sc mermaid` (and optional SwiftUI rendering). |
