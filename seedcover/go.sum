@@ -1,5 +1,5 @@
-github.com/tmc/covutil v0.0.0-20261211080756-b963cc6b0255 h1:6P4xh/zJ6o1rtRtj1FOwm57UYeK7X0g/0H2FAut1XbQ=
-github.com/tmc/covutil v0.0.0-20261211080756-b963cc6b0255/go.mod h1:UbeFuuk5WdTMIxwqpH6DrOhM/eJ/boH3eu1l2+BmBAg=
+github.com/tmc/covutil v0.0.0-20261214074756-6ed802195ad4 h1:DJrlgPqZqZSwWp8QUREh8/IqAAZmcN7PfwKT/ojIpF4=
+github.com/tmc/covutil v0.0.0-20261214074756-6ed802195ad4/go.mod h1:UbeFuuk5WdTMIxwqpH6DrOhM/eJ/boH3eu1l2+BmBAg=
 github.com/tmc/fuzztape v0.5.0 h1:J0SDZYkf3L5j9+HdErYzg3KMGJr0Kj7eAFtHuoIK1Hk=
 github.com/tmc/fuzztape v0.5.0/go.mod h1:i8o+3BDXoUcsYgH3S6pusI2HUcVFgVxwvERdCnFVHU4=
 golang.org/x/tools v0.33.0 h1:4qz2S3zmRxbGIhDIAgjxvFutSvH5EfnsYrRBj0UI0bc=
