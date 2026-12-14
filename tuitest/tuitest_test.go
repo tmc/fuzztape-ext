@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"unsafe"
@@ -76,20 +77,28 @@ func runHelperTUI() {
 		fmt.Print(b.String())
 	}
 
+	// The SIGWINCH goroutine and the input loop both change state and
+	// draw. Hold mu across each change and its draw, so a frame drawn
+	// for old state cannot land after a newer one.
+	var mu sync.Mutex
 	sigCh := make(chan os.Signal, 4)
 	signal.Notify(sigCh, syscall.SIGWINCH)
 	go func() {
 		for range sigCh {
+			mu.Lock()
 			var ws struct{ Row, Col, X, Y uint16 }
 			_, _, _ = syscall.Syscall6(syscall.SYS_IOCTL, uintptr(fd), uintptr(syscall.TIOCGWINSZ), uintptr(unsafe.Pointer(&ws)), 0, 0, 0)
 			if bug == "resize-corrupt" && ws.Row <= 6 {
 				sel = len(items) - 1
 			}
 			render()
+			mu.Unlock()
 		}
 	}()
 
+	mu.Lock()
 	render()
+	mu.Unlock()
 	buf := make([]byte, 16)
 	for {
 		n, err := os.Stdin.Read(buf)
@@ -97,6 +106,7 @@ func runHelperTUI() {
 			return
 		}
 		s := string(buf[:n])
+		mu.Lock()
 		switch s {
 		case "q", "\x03":
 			return
@@ -135,6 +145,7 @@ func runHelperTUI() {
 			}
 		}
 		render()
+		mu.Unlock()
 	}
 }
 
