@@ -4,7 +4,7 @@ go 1.26
 
 require (
 	github.com/tmc/fuzztape v0.5.0
-	github.com/tmc/sc v0.0.0
+	github.com/tmc/sc v0.1.0
 	google.golang.org/protobuf v1.36.5
 )
 
@@ -22,8 +22,3 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20250218202821-56aae31c358a // indirect
 	google.golang.org/grpc v1.72.0 // indirect
 )
-
-// sc's event parameters, observations, definitions and typed variables
-// are on unpushed branches (work/fuzztape-bridge, work/sc-phase0). This
-// replace must become a real sc version before this module is merged.
-replace github.com/tmc/sc => /Users/tmc/tmp/sc/wt-phase0
