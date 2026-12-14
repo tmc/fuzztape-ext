@@ -6,7 +6,7 @@ require (
 	github.com/gdamore/tcell/v2 v2.13.10
 	github.com/rivo/tview v0.42.0
 	github.com/tmc/fuzztape v0.5.0
-	github.com/tmc/fuzztape-ext/tuitest v0.0.0
+	github.com/tmc/fuzztape-ext/tuitest v0.0.0-20261214023507-3b523e151585
 )
 
 require (
@@ -32,4 +32,3 @@ require (
 	golang.org/x/term v0.37.0 // indirect
 	golang.org/x/text v0.31.0 // indirect
 )
-

@@ -198,6 +198,10 @@ github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWD
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/subosito/gotenv v1.6.0 h1:9NlTDc1FTs4qu0DDq7AEtTPNw6SVm7uBMsUCUjABIf8=
 github.com/subosito/gotenv v1.6.0/go.mod h1:Dk4QP5c2W3ibzajGcXpNraDfq2IrhjMIvMSWPKKo0FU=
+github.com/tmc/fuzztape v0.5.0 h1:J0SDZYkf3L5j9+HdErYzg3KMGJr0Kj7eAFtHuoIK1Hk=
+github.com/tmc/fuzztape v0.5.0/go.mod h1:i8o+3BDXoUcsYgH3S6pusI2HUcVFgVxwvERdCnFVHU4=
+github.com/tmc/fuzztape-ext/authztest v0.0.0-20261214023507-3b523e151585 h1:ObaPevJeu+2Fp9x6bG+JwpLfOByEGs9L6l67F/n3l28=
+github.com/tmc/fuzztape-ext/authztest v0.0.0-20261214023507-3b523e151585/go.mod h1:Gy62mxausjL3vkc4qjxc3DZYMeb9toRWt4ctPgE8+hQ=
 github.com/yuin/goldmark v1.1.27/go.mod h1:3hX8gzYuyVAZsxl0MRgGTJEmQBFcNTphYh9decYSb74=
 github.com/yuin/goldmark v1.2.1/go.mod h1:3hX8gzYuyVAZsxl0MRgGTJEmQBFcNTphYh9decYSb74=
 github.com/zeebo/assert v1.3.0 h1:g7C04CbJuIDKNPFHmsk4hwZDO5O+kntRxzaUoNXj+IQ=

@@ -7,7 +7,7 @@ require (
 	github.com/openfga/language/pkg/go v0.3.2
 	github.com/openfga/openfga v1.22.0
 	github.com/tmc/fuzztape v0.5.0
-	github.com/tmc/fuzztape-ext/authztest v0.0.0
+	github.com/tmc/fuzztape-ext/authztest v0.0.0-20261214023507-3b523e151585
 )
 
 require (

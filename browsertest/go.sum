@@ -16,6 +16,10 @@ github.com/ledongthuc/pdf v0.0.0-20220302134840-0c2507a12d80 h1:6Yzfa6GP0rIo/kUL
 github.com/ledongthuc/pdf v0.0.0-20220302134840-0c2507a12d80/go.mod h1:imJHygn/1yfhB7XSJJKlFZKl/J+dCPAknuiaGOshXAs=
 github.com/orisano/pixelmatch v0.0.0-20220722002657-fb0b55479cde h1:x0TT0RDC7UhAVbbWWBzr41ElhJx5tXPWkIHA2HWPRuw=
 github.com/orisano/pixelmatch v0.0.0-20220722002657-fb0b55479cde/go.mod h1:nZgzbfBr3hhjoZnS66nKrHmduYNpc34ny7RK4z5/HM0=
+github.com/tmc/fuzztape v0.5.0 h1:J0SDZYkf3L5j9+HdErYzg3KMGJr0Kj7eAFtHuoIK1Hk=
+github.com/tmc/fuzztape v0.5.0/go.mod h1:i8o+3BDXoUcsYgH3S6pusI2HUcVFgVxwvERdCnFVHU4=
+github.com/tmc/fuzztape-ext v0.0.0-20261214023507-3b523e151585 h1:WcIe20JDqUzV+8hGn+c8Rb+EwKWfVnCcbz2c/gGD/Kg=
+github.com/tmc/fuzztape-ext v0.0.0-20261214023507-3b523e151585/go.mod h1:oIV4//SuSH56KysACoTB3QakMJ9MgH3/MclXOTpU9BI=
 golang.org/x/sys v0.6.0/go.mod h1:oPkhp1MJrh7nUepCBck5+mAzfO9JrbApNNgaTdGDITg=
 golang.org/x/sys v0.47.0 h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
 golang.org/x/sys v0.47.0/go.mod h1:4GL1E5IUh+htKOUEOaiffhrAeqysfVGipDYzABqnCmw=
