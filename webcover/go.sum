@@ -12,12 +12,12 @@ github.com/itchyny/timefmt-go v0.1.9 h1:J4j1qMqZbg5jycwT6zIKfRgZ9aqqMxqanaI6Rr9E
 github.com/itchyny/timefmt-go v0.1.9/go.mod h1:5E46Q+zj7vbTgWY8o5YkMeYb4I6GeWLFnetPy5oBrAI=
 github.com/tmc/cdp v0.2.2-0.20261207061956-65358b49f9e3 h1:dLg7L10HPHxXNfyHNT/pRFpSWVlv4RB64EHpi9wyw5o=
 github.com/tmc/cdp v0.2.2-0.20261207061956-65358b49f9e3/go.mod h1:UUm+ohxTvN41BFIHszmJEdIuinczFi1BWL0Aal2eSWA=
-github.com/tmc/covutil v0.0.0-20261211080756-b963cc6b0255 h1:6P4xh/zJ6o1rtRtj1FOwm57UYeK7X0g/0H2FAut1XbQ=
-github.com/tmc/covutil v0.0.0-20261211080756-b963cc6b0255/go.mod h1:UbeFuuk5WdTMIxwqpH6DrOhM/eJ/boH3eu1l2+BmBAg=
+github.com/tmc/covutil v0.0.0-20261214074756-6ed802195ad4 h1:DJrlgPqZqZSwWp8QUREh8/IqAAZmcN7PfwKT/ojIpF4=
+github.com/tmc/covutil v0.0.0-20261214074756-6ed802195ad4/go.mod h1:UbeFuuk5WdTMIxwqpH6DrOhM/eJ/boH3eu1l2+BmBAg=
 github.com/tmc/fuzztape v0.5.0 h1:J0SDZYkf3L5j9+HdErYzg3KMGJr0Kj7eAFtHuoIK1Hk=
 github.com/tmc/fuzztape v0.5.0/go.mod h1:i8o+3BDXoUcsYgH3S6pusI2HUcVFgVxwvERdCnFVHU4=
-github.com/tmc/fuzztape-ext/seedcover v0.0.0-20261214023507-3b523e151585 h1:mLiJTweZ2tQK4105Gmwgus5KEXcod3ebydoCZcQhauo=
-github.com/tmc/fuzztape-ext/seedcover v0.0.0-20261214023507-3b523e151585/go.mod h1:IdoSKX+E5khvjA/PMc7X+jbyFTRy7vgAudE1dPD0Tyg=
+github.com/tmc/fuzztape-ext/seedcover v0.0.0-20261214082722-23f5ce98c224 h1:8CotDjfx2sJunUKEtFdUpNTzCZbfcs+laIJcx7TtqYQ=
+github.com/tmc/fuzztape-ext/seedcover v0.0.0-20261214082722-23f5ce98c224/go.mod h1:VyJckp9Qt6qvysZ5jJw3F/NRrW3fRwQ0ZslJQdb2HME=
 golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
 golang.org/x/net v0.63.0/go.mod h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig=
 golang.org/x/tools v0.53.0 h1:T3bIVp3zjHG9/aEiFk6BXxFh5/Vcbk7JA5hRq1cG8IU=
