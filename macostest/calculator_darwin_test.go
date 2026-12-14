@@ -106,6 +106,12 @@ func TestCalculatorCommaChild(t *testing.T) {
 }
 
 func TestCalculatorCommaBug(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping live Calculator.app GUI test in short mode")
+	}
+	if os.Getenv("MACOSTEST_GUI") != "1" {
+		t.Skip("set MACOSTEST_GUI=1 to run live Calculator.app GUI tests")
+	}
 	if !macostest.Trusted() {
 		t.Skip("macOS Accessibility permission not granted")
 	}

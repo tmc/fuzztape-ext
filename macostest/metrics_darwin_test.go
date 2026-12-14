@@ -15,6 +15,9 @@ import (
 )
 
 func TestMacOSMetrics(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping macOS metrics GUI test in short mode")
+	}
 	if os.Getenv("MACOSTEST_METRICS") != "1" {
 		t.Skip("set MACOSTEST_METRICS=1 to run multi-seed shrink and determinism metrics")
 	}

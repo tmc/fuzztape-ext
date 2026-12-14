@@ -281,6 +281,12 @@ func counterMachine(app *macostest.App, bug string) fuzztape.Machine[*counterSta
 }
 
 func TestCounterClean(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping AppKit GUI test in short mode")
+	}
+	if os.Getenv("MACOSTEST_GUI") != "1" {
+		t.Skip("set MACOSTEST_GUI=1 to run AppKit GUI tests")
+	}
 	app := launchHelper(t, "")
 	t.Logf("AX tree:\n%v", app)
 
@@ -312,6 +318,12 @@ func TestPlantedBugChild(t *testing.T) {
 }
 
 func TestPlantedBugsCaught(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping AppKit GUI test in short mode")
+	}
+	if os.Getenv("MACOSTEST_GUI") != "1" {
+		t.Skip("set MACOSTEST_GUI=1 to run AppKit GUI tests")
+	}
 	if !macostest.Trusted() {
 		t.Skip("macOS Accessibility permission not granted")
 	}
