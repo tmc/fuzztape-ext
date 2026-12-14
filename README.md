@@ -9,10 +9,12 @@ fuzztape itself.
 | Package | Purpose |
 |---|---|
 | [decay](decay) | Static lint for zombie tests, unchecked Machines, and deleted tests |
+| [difftest](difftest) | Compare a candidate with a reference on generated inputs, telling a mismatch from an unstable reference |
 | [distribution](distribution) | Check that a generator's outcomes match an expected distribution |
 | [flaky](flaky) | Measure replay reproduction rates (N/M) and shrink nondeterministic failures |
-| [mutant](mutant) | Require that a Machine catches planted bugs |
+| [mutant](mutant) | Require that a Machine catches planted bugs, and confirm a minimized witness for each |
 | [pipenet](pipenet) | An in-memory network with tape-drawn faults |
+| [runreport](runreport) | Read the -fuzztape.report file, with typed records and health counts |
 | [shims/hegel](shims/hegel) | Drop-in for hegel.dev/go/hegel: change the import path and hegel-go tests run on fuzztape |
 | [suitehealth](suitehealth) | Per-test coverage stability (R=3 flake detection) and overlap summary |
 | [tapeview](tapeview) | Record executions with byte offsets and operation outcomes |
