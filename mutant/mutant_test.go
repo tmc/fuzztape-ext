@@ -71,8 +71,8 @@ func require(m fuzztape.Machine[*counter], plants ...Plant[*counter]) *fakeTB {
 }
 
 func TestRequire(t *testing.T) {
-	doubles := Plant[*counter]{"inc adds 2", machine(2, true)}
-	weakDoubles := Plant[*counter]{"inc adds 2", machine(2, false)}
+	doubles := Plant[*counter]{Name: "inc adds 2", Machine: machine(2, true)}
+	weakDoubles := Plant[*counter]{Name: "inc adds 2", Machine: machine(2, false)}
 	for _, tt := range []struct {
 		name   string
 		m      fuzztape.Machine[*counter]
@@ -82,7 +82,7 @@ func TestRequire(t *testing.T) {
 	}{
 		{"caught", machine(1, true), []Plant[*counter]{doubles}, nil, false},
 		{"weakProperty", machine(1, false), []Plant[*counter]{weakDoubles}, []string{`"inc adds 2" survived 200 inputs`}, false},
-		{"oneOfTwo", machine(1, true), []Plant[*counter]{doubles, {"inc adds 0", machine(0, true)}}, nil, false},
+		{"oneOfTwo", machine(1, true), []Plant[*counter]{doubles, {Name: "inc adds 0", Machine: machine(0, true)}}, nil, false},
 		{"baseFails", machine(2, true), []Plant[*counter]{doubles}, []string{"the machine as written fails"}, true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {

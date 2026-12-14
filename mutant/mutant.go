@@ -31,6 +31,14 @@ type Plant[S any] struct {
 	// Machine is the machine under test with the bug in its system,
 	// typically the same machine with a different Init.
 	Machine fuzztape.Machine[S]
+
+	// Fails reports whether a result is the failure the bug should
+	// cause, such as a check naming the column the bug blanks. If Fails
+	// is nil, any failure kills the plant. If it is set, a different
+	// failure does not count as a kill, and the kill's tape is shrunk
+	// with [fuzztape.Machine.Shrink] keeping Fails true, so shrinking
+	// cannot trade the intended failure for an unrelated one.
+	Fails func(fuzztape.Result) bool
 }
 
 // A Kill describes how one plant fared.
@@ -46,7 +54,8 @@ type Kill struct {
 	Tried int
 
 	// Tape is the shortest failing prefix of the failing input found,
-	// nil if the plant survived.
+	// or, for a plant with Fails set, that input shrunk keeping Fails
+	// true; nil if the plant survived.
 	Tape []byte
 
 	// Failure is the failure Tape causes, nil if the plant survived.
@@ -110,17 +119,20 @@ func Score[S any](m fuzztape.Machine[S], n int, seed uint64, plants ...Plant[S])
 
 func score[S any](t *testing.T, m fuzztape.Machine[S], n int, seed uint64, plants []Plant[S], shrinkPrefix bool) Report {
 	rep := Report{Inputs: n, Seed: seed}
-	if _, data, r, ok := catch(t, m, n, seed); ok {
+	if _, data, r, ok := catch(t, m, n, seed, nil); ok {
 		rep.Base, rep.BaseTape = r.Failure, data
 		return rep
 	}
 	for _, p := range plants {
 		k := Kill{Name: p.Name}
-		tried, data, r, ok := catch(t, p.Machine, n, seed)
+		tried, data, r, ok := catch(t, p.Machine, n, seed, p.Fails)
 		k.Tried = tried
 		if ok {
 			k.Killed = true
-			if shrinkPrefix {
+			if shrinkPrefix && p.Fails != nil {
+				k.Tape = p.Machine.Shrink(data, p.Fails)
+				k.Failure = p.Machine.Exec(k.Tape).Failure
+			} else if shrinkPrefix {
 				k.Tape, k.Failure = shortest(t, p.Machine, data, r)
 			} else {
 				k.Tape, k.Failure = data, r.Failure
@@ -150,16 +162,17 @@ func shortest[S any](t *testing.T, m fuzztape.Machine[S], data []byte, r fuzztap
 // Like Exec, Catch fails at PhaseInit if m sets Bubble outside a bubble; [Require] runs such a
 // machine in a bubble when given a *testing.T.
 func Catch[S any](m fuzztape.Machine[S], n int, seed uint64) (input []byte, r fuzztape.Result, ok bool) {
-	_, input, r, ok = catch(nil, m, n, seed)
+	_, input, r, ok = catch(nil, m, n, seed, nil)
 	return input, r, ok
 }
 
 // catch is Catch, also returning how many inputs it ran. With a non-nil
-// t it runs each input through Exec, in a bubble if m sets Bubble.
-func catch[S any](t *testing.T, m fuzztape.Machine[S], n int, seed uint64) (tried int, input []byte, r fuzztape.Result, ok bool) {
+// t it runs each input through Exec, in a bubble if m sets Bubble. A
+// non-nil fails narrows which failures count.
+func catch[S any](t *testing.T, m fuzztape.Machine[S], n int, seed uint64, fails func(fuzztape.Result) bool) (tried int, input []byte, r fuzztape.Result, ok bool) {
 	for data := range inputs(n, seed) {
 		tried++
-		if r := execOne(t, m, data); r.Failure != nil {
+		if r := execOne(t, m, data); r.Failure != nil && (fails == nil || fails(r)) {
 			return tried, data, r, true
 		}
 	}
