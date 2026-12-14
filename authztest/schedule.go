@@ -115,6 +115,12 @@ func Draw(ft *fuzztape.T, spec DrawSpec) Schedule {
 	var written []Tuple
 
 	for range n {
+		// Each op draws up to four IntN calls (at most 9 bytes each).
+		// Stop before reading past the end of the tape so short inputs
+		// produce shorter schedules instead of overrunning.
+		if len(ft.Remaining()) < 36 {
+			break
+		}
 		// Weight OpWrite slightly higher (2/6) so short schedules populate tuples before queries.
 		var kind OpKind
 		switch ft.IntN(6) {

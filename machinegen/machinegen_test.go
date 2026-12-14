@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	_ "github.com/tmc/fuzztape" // keep fuzztape in go.mod for findFuzztapeDir
 	"github.com/tmc/fuzztape-ext/machinegen"
 )
 
