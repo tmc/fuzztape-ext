@@ -282,6 +282,8 @@ func TestStaleResponseRace(t *testing.T) {
 		return
 	}
 
+	requireBrowser(t)
+
 	execPath, err := browsertest.FindBrowser()
 	if err != nil {
 		t.Skipf("no headless browser available: %v", err)

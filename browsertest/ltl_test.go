@@ -173,6 +173,18 @@ func newSpinnerMachine(b *browsertest.Browser, srv *httptest.Server, gate *brows
 	}
 }
 
+// requireBrowser skips the test unless BROWSERTEST_BROWSER=1 is set and
+// -short is not given. Tests that launch a browser must call it first.
+func requireBrowser(t *testing.T) {
+	t.Helper()
+	if testing.Short() {
+		t.Skip("skipping browser test in short mode")
+	}
+	if os.Getenv("BROWSERTEST_BROWSER") != "1" {
+		t.Skip("set BROWSERTEST_BROWSER=1 to run browser tests")
+	}
+}
+
 // TestLTLStuckSpinner proves ltl.Monitor in a live browser test:
 // a page that forgets to clear its spinner on HTTP 500 violates
 // Always(Implies(loading, Eventually(idle).Within(2))), while the fixed page passes.
@@ -195,6 +207,7 @@ func TestLTLStuckSpinner(t *testing.T) {
 		newSpinnerMachine(b, srv, gate, &loaded).Run(t, 12)
 		return
 	}
+	requireBrowser(t)
 
 	b, err := browsertest.Open()
 	if err != nil {
