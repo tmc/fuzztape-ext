@@ -1,0 +1,6 @@
+github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
+github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
+github.com/tmc/apple v0.7.0-beta.2 h1:3tDKoHgEWjDfO9wBQVsECxdoLwWmhc+gWBXP8Vo+Y+0=
+github.com/tmc/apple v0.7.0-beta.2/go.mod h1:OF0o6Cl0RCqZxU7TQ7dcyqXmBqnzHMxS9X+HjrSVGZY=
+github.com/tmc/fuzztape v0.5.0 h1:J0SDZYkf3L5j9+HdErYzg3KMGJr0Kj7eAFtHuoIK1Hk=
+github.com/tmc/fuzztape v0.5.0/go.mod h1:i8o+3BDXoUcsYgH3S6pusI2HUcVFgVxwvERdCnFVHU4=
