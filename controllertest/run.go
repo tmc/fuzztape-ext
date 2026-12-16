@@ -39,6 +39,57 @@ type Options struct {
 	MaxConvergeRounds int // default 20
 	CheckModel        func(ctx context.Context, live client.Client) error
 	SkipIdempotency   bool
+
+	// CheckWrite, if non-nil, checks the live store after every write the
+	// reconciler makes. Where CheckModel checks the end state once, CheckWrite
+	// sees each intermediate state, so it catches a bad value that a later
+	// write in the same Reconcile repairs.
+	//
+	// Run calls CheckWrite after each successful Create, Update, Patch or
+	// Delete, and each successful subresource (such as status) Update or
+	// Patch, made through the client Run passes to the reconciler while
+	// Reconcile is running, in every phase. Other client calls (Apply,
+	// DeleteAllOf, subresource Create and Apply) are not checked. Run does not
+	// call CheckWrite for a write that fails or receives an injected fault, or
+	// for writes made while no Reconcile is running (setup, [Options.Apply],
+	// scheduled deletes). A write from a goroutine that outlives its Reconcile
+	// may be checked during, and blamed on, a later Reconcile.
+	//
+	// The reader live reads the store directly: its reads do not consume
+	// scheduled faults, never see the stale cache, and are not counted as
+	// writes. It reflects the state the triggering write left, so when that
+	// write deleted an object (or removed its last finalizer), Get for it
+	// returns a NotFound error that CheckWrite must handle.
+	//
+	// Run serializes calls to CheckWrite, so it needs no locking of its own,
+	// even when the reconciler writes from several goroutines. With
+	// concurrent writers, the store may already hold later writes when a
+	// check runs.
+	//
+	// An error from CheckWrite does not change what the write returns to the
+	// reconciler, which finishes its Reconcile call. Run then records that
+	// call in Trace and returns an Outcome whose Err wraps the first error,
+	// without checking convergence, idempotency or the model.
+	CheckWrite func(ctx context.Context, live client.Reader) error
+
+	// PollInterval, if positive, declares the RequeueAfter delay with which
+	// the reconciler schedules a routine resync. Run accepts a Reconcile call
+	// as a poll only if it read fresh state (not a stale step), returned no
+	// error, attempted no writes (faulted ones included), did not set Requeue,
+	// and returned RequeueAfter equal to PollInterval. An accepted poll does
+	// not leave the workqueue dirty in a step, ends convergence without
+	// advancing the clock, and passes the requeue part of the idempotency
+	// check. Trace keeps the RequeueAfter the reconciler returned.
+	//
+	// Any other result gets the usual handling, so a controller that writes
+	// or fails on every call still does not converge. The one difference is
+	// at the fixed point: an idempotency Reconcile that writes and returns
+	// PollInterval is reported as a write violation, not as a requeue.
+	// A controller stuck waiting (for example, on a missing dependency) that
+	// returns the same delay looks like a poll; use CheckModel to require the
+	// end state. Jittered delays are not recognized; wrap the reconciler to
+	// normalize them.
+	PollInterval time.Duration
 }
 
 // Outcome summarizes one execution of [Run].
@@ -62,6 +113,10 @@ type Outcome struct {
 // Options.MaxConvergeRounds (checking convergence), runs one extra Reconcile
 // to verify zero writes at the fixed point (checking idempotency), verifies
 // finalizer removal if the target was deleted, and runs Options.CheckModel.
+// If Options.CheckWrite is set, Run also checks the live store after every
+// write the reconciler makes and stops at the first failure. If
+// Options.PollInterval is set, Run treats a no-op Reconcile that requeues
+// after exactly that delay as settled rather than as pending work.
 func Run(ctx context.Context, newReconciler func(c client.Client, clk *Clock) reconcile.Reconciler, sched Schedule, opts Options) Outcome {
 	maxRounds := opts.MaxConvergeRounds
 	if maxRounds <= 0 {
@@ -76,7 +131,11 @@ func Run(ctx context.Context, newReconciler func(c client.Client, clk *Clock) re
 	for i, o := range opts.InitialObjects {
 		initCopies[i] = o.DeepCopyObject().(client.Object)
 	}
-	live := buildFakeClient(opts.Scheme, opts.StatusObjects, initCopies, fq)
+	var wc *writeCheck
+	if opts.CheckWrite != nil {
+		wc = &writeCheck{ctx: ctx, check: opts.CheckWrite}
+	}
+	live := buildFakeClient(opts.Scheme, opts.StatusObjects, initCopies, fq, wc)
 	sc := &staleClient{
 		live:   live,
 		scheme: opts.Scheme,
@@ -110,6 +169,29 @@ func Run(ctx context.Context, newReconciler func(c client.Client, clk *Clock) re
 			return true, 0
 		}
 		return !obj.GetDeletionTimestamp().IsZero(), len(obj.GetFinalizers())
+	}
+
+	// reconcileOnce calls Reconcile with write checking on and returns its
+	// result, the writes it attempted, its error, and the first write check
+	// error.
+	reconcileOnce := func() (res reconcile.Result, writes int, err, checkErr error) {
+		fq.resetWrites()
+		wc.begin()
+		res, err = rec.Reconcile(ctx, reconcile.Request{NamespacedName: target})
+		checkErr = wc.end()
+		writes = fq.resetWrites()
+		return res, writes, err, checkErr
+	}
+	// polled reports whether a Reconcile call is an accepted poll.
+	polled := func(stale bool, res reconcile.Result, writes int, err error) bool {
+		return opts.PollInterval > 0 && !stale && err == nil && writes == 0 &&
+			!res.Requeue && res.RequeueAfter == opts.PollInterval
+	}
+	// checkFailed reports a write check failure in phase.
+	checkFailed := func(phase string, err error) Outcome {
+		out.FaultsInjected = fq.injected
+		out.Err = fmt.Errorf("controllertest: write check in %s phase: %w", phase, err)
+		return out
 	}
 
 	// Phase 1: execute the drawn schedule.
@@ -173,27 +255,29 @@ func Run(ctx context.Context, newReconciler func(c client.Client, clk *Clock) re
 			})
 		case KindReconcile:
 			sc.stale = st.Stale
-			fq.resetWrites()
 			fq.enabled = true
-			res, err := rec.Reconcile(ctx, reconcile.Request{NamespacedName: target})
+			res, writes, err, checkErr := reconcileOnce()
 			fq.enabled = false
-			writes := fq.resetWrites()
 			out.Reconciles++
-			dirty = err != nil || res.Requeue || res.RequeueAfter > 0
+			dirty = !polled(st.Stale, res, writes, err) && (err != nil || res.Requeue || res.RequeueAfter > 0)
 			isDel, fins := snapshotTargetMeta()
 			out.Trace = append(out.Trace, TraceEntry{
 				Phase: "step", Kind: st.Kind, Stale: st.Stale,
 				ReconcileErr: err, Requeue: res.Requeue, RequeueAfter: res.RequeueAfter,
 				Writes: writes, Deleted: isDel, Finalizers: fins,
 			})
+			if checkErr != nil {
+				return checkFailed("step", checkErr)
+			}
 		}
 	}
 
 	// Phase 2: Convergence — sync cache, stop injecting faults, and drain
 	// pending workqueue items until Reconcile returns no error, no requeue,
-	// and no writes. If the controller already returned (Result{}, nil) with
-	// no subsequent external events (dirty == false), do not grant a free
-	// extra reconcile that would hide swallowed errors.
+	// and no writes, or is an accepted poll. If the controller already
+	// returned (Result{}, nil) or an accepted poll with no subsequent
+	// external events (dirty == false), do not grant a free extra reconcile
+	// that would hide swallowed errors.
 	sc.stale = false
 	fq.enabled = false
 	if err := sc.syncSnapshot(ctx); err != nil {
@@ -204,9 +288,7 @@ func Run(ctx context.Context, newReconciler func(c client.Client, clk *Clock) re
 		out.Converged = true
 	} else {
 		for round := 1; round <= maxRounds; round++ {
-			fq.resetWrites()
-			res, err := rec.Reconcile(ctx, reconcile.Request{NamespacedName: target})
-			writes := fq.resetWrites()
+			res, writes, err, checkErr := reconcileOnce()
 			out.Reconciles++
 			out.ConvergeRounds = round
 			isDel, fins := snapshotTargetMeta()
@@ -215,6 +297,13 @@ func Run(ctx context.Context, newReconciler func(c client.Client, clk *Clock) re
 				ReconcileErr: err, Requeue: res.Requeue, RequeueAfter: res.RequeueAfter,
 				Writes: writes, Deleted: isDel, Finalizers: fins,
 			})
+			if checkErr != nil {
+				return checkFailed("converge", checkErr)
+			}
+			if polled(false, res, writes, err) {
+				out.Converged = true
+				break
+			}
 			if res.RequeueAfter > 0 {
 				clk.Advance(res.RequeueAfter)
 			}
@@ -247,9 +336,7 @@ func Run(ctx context.Context, newReconciler func(c client.Client, clk *Clock) re
 	// Phase 4: Idempotency — one more reconcile at the fixed point must make
 	// zero writes and return no error/requeue.
 	if !opts.SkipIdempotency {
-		fq.resetWrites()
-		res, err := rec.Reconcile(ctx, reconcile.Request{NamespacedName: target})
-		writes := fq.resetWrites()
+		res, writes, err, checkErr := reconcileOnce()
 		out.Reconciles++
 		out.IdempotencyWrites = writes
 		isDel, fins := snapshotTargetMeta()
@@ -258,11 +345,16 @@ func Run(ctx context.Context, newReconciler func(c client.Client, clk *Clock) re
 			ReconcileErr: err, Requeue: res.Requeue, RequeueAfter: res.RequeueAfter,
 			Writes: writes, Deleted: isDel, Finalizers: fins,
 		})
+		if checkErr != nil {
+			return checkFailed("idempotency", checkErr)
+		}
 		if err != nil {
 			out.Err = fmt.Errorf("controllertest: idempotency reconcile error: %w", err)
 			return out
 		}
-		if res.Requeue || res.RequeueAfter > 0 {
+		// A poll delay is not a requeue. If the call wrote, the write
+		// violation below is the cause to report.
+		if res.Requeue || res.RequeueAfter > 0 && res.RequeueAfter != opts.PollInterval {
 			out.Err = fmt.Errorf("controllertest: idempotency reconcile requested requeue (%+v)", res)
 			return out
 		}

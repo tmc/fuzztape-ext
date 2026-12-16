@@ -104,7 +104,63 @@ func faultError(k FaultKind, name string) error {
 	}
 }
 
-func buildFakeClient(scheme *runtime.Scheme, statusObjs, initObjs []client.Object, fq *faultQueue) client.WithWatch {
+// writeCheck calls Options.CheckWrite after each successful write made while
+// a Reconcile call is running. It serializes the calls and keeps the first
+// error. A nil *writeCheck checks nothing.
+type writeCheck struct {
+	ctx    context.Context
+	check  func(context.Context, client.Reader) error
+	mu     sync.Mutex
+	active bool
+	err    error
+}
+
+// begin starts checking writes for one Reconcile call.
+func (w *writeCheck) begin() {
+	if w == nil {
+		return
+	}
+	w.mu.Lock()
+	w.active = true
+	w.err = nil
+	w.mu.Unlock()
+}
+
+// end stops checking writes, waiting for a check in progress, and returns
+// the first error reported since begin.
+func (w *writeCheck) end() error {
+	if w == nil {
+		return nil
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.active = false
+	return w.err
+}
+
+// wrote returns err, the result of a write. If the write succeeded, wrote
+// first runs the check against live, the store without interceptors.
+func (w *writeCheck) wrote(live client.Reader, err error) error {
+	if w == nil || err != nil {
+		return err
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if !w.active {
+		return nil
+	}
+	if err := w.check(w.ctx, liveReader{live}); err != nil && w.err == nil {
+		w.err = err
+	}
+	return nil
+}
+
+// liveReader hides every method of the live store but Get and List.
+type liveReader struct {
+	client.Reader
+}
+
+func buildFakeClient(scheme *runtime.Scheme, statusObjs, initObjs []client.Object, fq *faultQueue, wc *writeCheck) client.WithWatch {
 	b := fake.NewClientBuilder().WithScheme(scheme)
 	if len(statusObjs) > 0 {
 		b = b.WithStatusSubresource(statusObjs...)
@@ -131,28 +187,28 @@ func buildFakeClient(scheme *runtime.Scheme, statusObjs, initObjs []client.Objec
 				if err := fq.pop(OpCreate, obj.GetName()); err != nil {
 					return err
 				}
-				return c.Create(ctx, obj, opts...)
+				return wc.wrote(c, c.Create(ctx, obj, opts...))
 			},
 			Update: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.UpdateOption) error {
 				fq.recordWrite()
 				if err := fq.pop(OpUpdate, obj.GetName()); err != nil {
 					return err
 				}
-				return c.Update(ctx, obj, opts...)
+				return wc.wrote(c, c.Update(ctx, obj, opts...))
 			},
 			Patch: func(ctx context.Context, c client.WithWatch, obj client.Object, patch client.Patch, opts ...client.PatchOption) error {
 				fq.recordWrite()
 				if err := fq.pop(OpUpdate, obj.GetName()); err != nil {
 					return err
 				}
-				return c.Patch(ctx, obj, patch, opts...)
+				return wc.wrote(c, c.Patch(ctx, obj, patch, opts...))
 			},
 			Delete: func(ctx context.Context, c client.WithWatch, obj client.Object, opts ...client.DeleteOption) error {
 				fq.recordWrite()
 				if err := fq.pop(OpDelete, obj.GetName()); err != nil {
 					return err
 				}
-				return c.Delete(ctx, obj, opts...)
+				return wc.wrote(c, c.Delete(ctx, obj, opts...))
 			},
 			SubResourceUpdate: func(ctx context.Context, c client.Client, subResourceName string, obj client.Object, opts ...client.SubResourceUpdateOption) error {
 				fq.recordWrite()
@@ -161,7 +217,7 @@ func buildFakeClient(scheme *runtime.Scheme, statusObjs, initObjs []client.Objec
 						return err
 					}
 				}
-				return c.SubResource(subResourceName).Update(ctx, obj, opts...)
+				return wc.wrote(c, c.SubResource(subResourceName).Update(ctx, obj, opts...))
 			},
 			SubResourcePatch: func(ctx context.Context, c client.Client, subResourceName string, obj client.Object, patch client.Patch, opts ...client.SubResourcePatchOption) error {
 				fq.recordWrite()
@@ -170,7 +226,7 @@ func buildFakeClient(scheme *runtime.Scheme, statusObjs, initObjs []client.Objec
 						return err
 					}
 				}
-				return c.SubResource(subResourceName).Patch(ctx, obj, patch, opts...)
+				return wc.wrote(c, c.SubResource(subResourceName).Patch(ctx, obj, patch, opts...))
 			},
 		})
 	}
@@ -211,7 +267,7 @@ func (s *staleClient) syncSnapshot(ctx context.Context) error {
 			return err
 		}
 	}
-	s.snapshot = buildFakeClient(s.scheme, s.status, objs, nil)
+	s.snapshot = buildFakeClient(s.scheme, s.status, objs, nil, nil)
 	return nil
 }
 

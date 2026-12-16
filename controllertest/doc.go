@@ -7,7 +7,10 @@
 // from a [fuzztape.T] tape. [Run] executes that schedule deterministically
 // against a controller-runtime fake client with no manager and no goroutines,
 // checking convergence, idempotency, finalizer cleanup, and user model
-// invariants.
+// invariants. [Options.CheckWrite] also checks the live store after every
+// write the controller makes, catching bad states it repairs before Reconcile
+// returns. [Options.PollInterval] lets a controller that resyncs with a fixed
+// RequeueAfter converge.
 //
 // All randomness is drawn during [Draw]; interceptors and callbacks never read
 // from the tape, so failing schedules shrink cleanly and replay deterministically.

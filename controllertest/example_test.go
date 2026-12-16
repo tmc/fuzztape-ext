@@ -146,3 +146,69 @@ func ExampleEnvOptions() {
 	// Output:
 	// true
 }
+
+// A reconciler that briefly writes an invalid value passes CheckModel, which
+// sees only the end state. CheckWrite sees every write.
+func ExampleOptions_checkWrite() {
+	scheme := runtime.NewScheme()
+	_ = corev1.AddToScheme(scheme)
+	target := types.NamespacedName{Namespace: "default", Name: "demo"}
+	newReconciler := func(c client.Client, _ *controllertest.Clock) reconcile.Reconciler {
+		return reconcile.Func(func(ctx context.Context, req reconcile.Request) (reconcile.Result, error) {
+			for _, mode := range []string{"invalid", "valid"} {
+				var cm corev1.ConfigMap
+				if err := c.Get(ctx, req.NamespacedName, &cm); err != nil {
+					return reconcile.Result{}, client.IgnoreNotFound(err)
+				}
+				if cm.Data["mode"] == "valid" {
+					break
+				}
+				cm.Data = map[string]string{"mode": mode}
+				if err := c.Update(ctx, &cm); err != nil {
+					return reconcile.Result{}, err
+				}
+			}
+			return reconcile.Result{}, nil
+		})
+	}
+	out := controllertest.Run(context.Background(), newReconciler, controllertest.Schedule{}, controllertest.Options{
+		Scheme: scheme,
+		Target: target,
+		InitialObjects: []client.Object{
+			&corev1.ConfigMap{ObjectMeta: metav1.ObjectMeta{Namespace: "default", Name: "demo"}},
+		},
+		CheckWrite: func(ctx context.Context, live client.Reader) error {
+			var cm corev1.ConfigMap
+			if err := live.Get(ctx, target, &cm); err != nil {
+				// The write may have deleted the object.
+				return client.IgnoreNotFound(err)
+			}
+			if cm.Data["mode"] == "invalid" {
+				return fmt.Errorf("%s: invalid mode", target)
+			}
+			return nil
+		},
+	})
+	fmt.Println(out.Err)
+	// Output:
+	// controllertest: write check in converge phase: default/demo: invalid mode
+}
+
+// A controller that resyncs every 30 seconds converges once PollInterval
+// declares that delay.
+func ExampleOptions_pollInterval() {
+	scheme := runtime.NewScheme()
+	_ = corev1.AddToScheme(scheme)
+	out := controllertest.Run(context.Background(), func(client.Client, *controllertest.Clock) reconcile.Reconciler {
+		return reconcile.Func(func(context.Context, reconcile.Request) (reconcile.Result, error) {
+			return reconcile.Result{RequeueAfter: 30 * time.Second}, nil
+		})
+	}, controllertest.Schedule{}, controllertest.Options{
+		Scheme:       scheme,
+		Target:       types.NamespacedName{Namespace: "default", Name: "demo"},
+		PollInterval: 30 * time.Second,
+	})
+	fmt.Println(out.Converged, out.Idempotent, out.Err)
+	// Output:
+	// true true <nil>
+}

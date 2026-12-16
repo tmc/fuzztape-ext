@@ -1,0 +1,43 @@
+foo "" sched 0: err="nil" n=5 rounds=0 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s2Rw2f1 s0w0f1 s2Rw4f1 s2w0f1 i2w0f1
+foo "" sched 1: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s0w0f1 s2sEw1f1 s0w0f1 s2sEw1f1 s3w0f1 s2Rw3f1 c2w0f1 i2w0f1
+foo "" sched 2: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s2Rw2f1 s0w0f1 s1Dw0f1 s2Dw2f0 s2sEDw1f0 c2Dw0f0 i2Dw0f0
+foo "" sched 3: err="nil" n=4 rounds=0 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s4w0f1 s0w0f1 s2sEw1f1 s2w0f1 i2w0f1
+foo "create-not-idempotent" sched 0: err="nil" n=5 rounds=0 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s2Rw2f1 s0w0f1 s2Rw4f1 s2w0f1 i2w0f1
+foo "create-not-idempotent" sched 1: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s0w0f1 s2sEw1f1 s0w0f1 s2sEw1f1 s3w0f1 s2Rw3f1 c2w0f1 i2w0f1
+foo "create-not-idempotent" sched 2: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s2Rw2f1 s0w0f1 s1Dw0f1 s2Dw2f0 s2sEDw1f0 c2Dw0f0 i2Dw0f0
+foo "create-not-idempotent" sched 3: err="nil" n=4 rounds=0 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s4w0f1 s0w0f1 s2sEw1f1 s2w0f1 i2w0f1
+foo "conflict-ignored" sched 0: err="nil" n=5 rounds=0 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s2Rw2f1 s0w0f1 s2Rw4f1 s2w0f1 i2w0f1
+foo "conflict-ignored" sched 1: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s0w0f1 s2sw1f1 s0w0f1 s2sw1f1 s3w0f1 s2Rw3f1 c2w0f1 i2w0f1
+foo "conflict-ignored" sched 2: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s2Rw2f1 s0w0f1 s1Dw0f1 s2Dw2f0 s2sEDw1f0 c2Dw0f0 i2Dw0f0
+foo "conflict-ignored" sched 3: err="nil" n=4 rounds=0 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s4w0f1 s0w0f1 s2sw1f1 s2w0f1 i2w0f1
+foo "stale-status-overwrite" sched 0: err="controllertest: did not converge within 16 rounds" n=20 rounds=16 conv=false idem=false iw=0 faults=0 trace: s2Rw1f1 s2Ew2f1 s0w0f1 s2Ew4f1 s2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1
+foo "stale-status-overwrite" sched 1: err="controllertest: did not converge within 16 rounds" n=20 rounds=16 conv=false idem=false iw=0 faults=0 trace: s2Rw1f1 s0w0f1 s2sEw1f1 s0w0f1 s2sEw1f1 s3w0f1 s2Ew3f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1
+foo "stale-status-overwrite" sched 2: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s2Ew2f1 s0w0f1 s1Dw0f1 s2Dw2f0 s2sEDw1f0 c2Dw0f0 i2Dw0f0
+foo "stale-status-overwrite" sched 3: err="nil" n=4 rounds=0 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s4w0f1 s0w0f1 s2sEw1f1 s2w0f1 i2w0f1
+foo "finalizer-stuck-missing-child" sched 0: err="nil" n=5 rounds=0 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s2Rw2f1 s0w0f1 s2Rw4f1 s2w0f1 i2w0f1
+foo "finalizer-stuck-missing-child" sched 1: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s0w0f1 s2sEw1f1 s0w0f1 s2sEw1f1 s3w0f1 s2Rw3f1 c2w0f1 i2w0f1
+foo "finalizer-stuck-missing-child" sched 2: err="controllertest: did not converge within 16 rounds" n=20 rounds=16 conv=false idem=false iw=0 faults=0 trace: s2Rw1f1 s2Rw2f1 s0w0f1 s1Dw0f1 s2EDw1f1 s2sEDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1 c2EDw1f1
+foo "finalizer-stuck-missing-child" sched 3: err="nil" n=4 rounds=0 conv=true idem=true iw=0 faults=0 trace: s2Rw1f1 s4w0f1 s0w0f1 s2sEw1f1 s2w0f1 i2w0f1
+foo "" sched 0 faults [create:already-exists status_update:conflict]: err="nil" n=5 rounds=0 conv=true idem=true iw=0 faults=2 trace: s2Rw1f1 s2Ew2f1 s0w0f1 s2Rw4f1 s2w0f1 i2w0f1
+foo "create-not-idempotent" sched 1 faults [create:transient status_update:not-found]: err="nil" n=7 rounds=2 conv=true idem=true iw=0 faults=1 trace: s2Rw1f1 s0w0f1 s2sEw1f1 s0w0f1 s2sEw1f1 s3w0f1 s2Ew1f1 c2Rw3f1 c2w0f1 i2w0f1
+foo "conflict-ignored" sched 2 faults [update:conflict status_update:transient]: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=1 trace: s2w1f0 s2Rw1f1 s0w0f1 s1Dw0f1 s2Dw2f0 s2sEDw1f0 c2Dw0f0 i2Dw0f0
+foo "stale-status-overwrite" sched 0 faults [update:not-found delete:not-found]: err="controllertest: did not converge within 16 rounds" n=20 rounds=16 conv=false idem=false iw=0 faults=1 trace: s2Ew1f0 s2Rw1f1 s0w0f1 s2Ew4f1 s2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1 c2Ew1f1
+foo "finalizer-stuck-missing-child" sched 1 faults [update:transient delete:transient]: err="nil" n=7 rounds=2 conv=true idem=true iw=0 faults=1 trace: s2Ew1f0 s0w0f0 s2sEw1f0 s0w0f0 s2sEw1f0 s3w0f0 s2Rw1f1 c2Rw3f1 c2w0f1 i2w0f1
+foo "" sched 2 faults [status_update:conflict get:not-found]: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=1 trace: s2w0f0 s2Rw1f1 s0w0f1 s1Dw0f1 s2Dw2f0 s2sEDw1f0 c2Dw0f0 i2Dw0f0
+foo "create-not-idempotent" sched 0 faults [status_update:not-found get:transient]: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=2 trace: s2Ew0f0 s2Rw1f1 s0w0f1 s2Ew4f1 s2Rw1f1 c2w0f1 i2w0f1
+foo "conflict-ignored" sched 1 faults [status_update:transient list:transient]: err="nil" n=7 rounds=2 conv=true idem=true iw=0 faults=1 trace: s2Rw1f1 s0w0f1 s2sw1f1 s0w0f1 s2sw1f1 s3w0f1 s2Ew0f1 c2Rw3f1 c2w0f1 i2w0f1
+foo "stale-status-overwrite" sched 2 faults [delete:not-found create:already-exists]: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=2 trace: s2Rw1f1 s2Ew2f1 s0w0f1 s1Dw0f1 s2Dw2f0 s2sEDw1f0 c2Dw0f0 i2Dw0f0
+foo "finalizer-stuck-missing-child" sched 0 faults [delete:transient create:transient]: err="nil" n=5 rounds=0 conv=true idem=true iw=0 faults=1 trace: s2Rw1f1 s2Ew1f1 s0w0f1 s2Rw4f1 s2w0f1 i2w0f1
+foo "" sched 1 faults [get:not-found update:conflict]: err="nil" n=7 rounds=2 conv=true idem=true iw=0 faults=2 trace: s2w0f0 s0w0f0 s2sEw1f0 s0w0f0 s2sEw1f0 s3w0f0 s2Rw1f1 c2Rw3f1 c2w0f1 i2w0f1
+foo "create-not-idempotent" sched 2 faults [get:transient update:not-found]: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=2 trace: s2Ew0f0 s2Ew1f0 s0w0f0 s1Dw0f0 s2Dw0f0 s2sEDw1f0 c2Dw0f0 i2Dw0f0
+foo "conflict-ignored" sched 0 faults [list:transient update:transient]: err="nil" n=6 rounds=1 conv=true idem=true iw=0 faults=2 trace: s2Ew1f0 s2Rw1f1 s0w0f1 s2Ew0f1 s2Rw4f1 c2w0f1 i2w0f1
+after 0 steps: err="controllertest: did not converge within 3 rounds" n=3 rounds=3 conv=false idem=false iw=0 faults=0 trace: c2+5sw0f0 c2+5sw0f0 c2+5sw0f0
+after 2 steps: err="controllertest: did not converge within 3 rounds" n=5 rounds=3 conv=false idem=false iw=0 faults=0 trace: s2s+5sw0f0 s2+5sw0f0 c2+5sw0f0 c2+5sw0f0 c2+5sw0f0
+after-then-ok 0 steps: err="nil" n=4 rounds=3 conv=true idem=true iw=0 faults=0 trace: c2+5sw0f0 c2+5sw0f0 c2w0f0 i2w0f0
+after-then-ok 2 steps: err="nil" n=4 rounds=1 conv=true idem=true iw=0 faults=0 trace: s2s+5sw0f0 s2+5sw0f0 c2w0f0 i2w0f0
+requeue-once 0 steps: err="nil" n=3 rounds=2 conv=true idem=true iw=0 faults=0 trace: c2Rw0f0 c2w0f0 i2w0f0
+requeue-once 2 steps: err="nil" n=3 rounds=0 conv=true idem=true iw=0 faults=0 trace: s2sRw0f0 s2w0f0 i2w0f0
+ok-then-after 0 steps: err="nil" n=2 rounds=1 conv=true idem=true iw=0 faults=0 trace: c2w0f0 i2w0f0
+ok-then-after 2 steps: err="controllertest: idempotency reconcile requested requeue ({Requeue:false RequeueAfter:1s Priority:<nil>})" n=3 rounds=0 conv=true idem=false iw=0 faults=0 trace: s2sw0f0 s2w0f0 i2+1sw0f0
+error 0 steps: err="controllertest: did not converge within 3 rounds" n=3 rounds=3 conv=false idem=false iw=0 faults=0 trace: c2Ew0f0 c2Ew0f0 c2Ew0f0
+error 2 steps: err="controllertest: did not converge within 3 rounds" n=5 rounds=3 conv=false idem=false iw=0 faults=0 trace: s2sEw0f0 s2Ew0f0 c2Ew0f0 c2Ew0f0 c2Ew0f0
