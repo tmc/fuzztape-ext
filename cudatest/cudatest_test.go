@@ -3,6 +3,7 @@ package cudatest_test
 import (
 	"bytes"
 	"encoding/binary"
+	"fmt"
 	"math/rand/v2"
 	"strings"
 	"testing"
@@ -590,7 +591,15 @@ func TestDeterminism(t *testing.T) {
 	var firstTrace string
 	var firstSummary string
 	for run := 0; run < 20; run++ {
-		trace := strings.Join(m.Trace(t, tape), "\n")
+		res := m.Exec(tape)
+		if res.Failure != nil {
+			t.Fatalf("run %d failed: %v", run, res.Failure)
+		}
+		var ops []string
+		for _, r := range res.Records {
+			ops = append(ops, fmt.Sprintf("%s(%s) %v %s", r.Name, r.Args, r.Outcome, r.Reason))
+		}
+		trace := strings.Join(ops, "\n")
 		summary := gpu.String()
 		if run == 0 {
 			firstTrace = trace
