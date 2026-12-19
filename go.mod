@@ -2,4 +2,4 @@ module github.com/tmc/fuzztape-ext
 
 go 1.26
 
-require github.com/tmc/fuzztape v0.5.0
+require github.com/tmc/fuzztape v0.7.1
